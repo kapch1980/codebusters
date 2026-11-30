@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { rowsToProblems } from '../lib/sheets';
 import { parseCsv } from '../lib/csv';
 import { lettersOnly } from '../lib/text';
+import { isComplete, isCorrect, type Answer } from '../lib/answers';
 import { solveCryptarithm } from './cryptarithm';
 import type { CipherId, Problem } from './types';
 
@@ -62,13 +63,13 @@ for (const [cipher, csv] of TABS) {
     const rows = parseCsv(csv);
     const probs = rowsToProblems(cipher, csv);
 
-    const perLevel = cipher === 'cryptarithm' ? 15 : 10; // cryptarithm: 10 addition + 5 subtraction per level
-    it(`loads every row, ${perLevel} per level`, () => {
+    it('loads every row: 100 puzzles, 34 easy, 33 medium, 33 hard', () => {
       expect(probs).toHaveLength(rows.length);
-      expect(probs).toHaveLength(perLevel * 3);
-      for (const lvl of ['easy', 'medium', 'hard']) expect(probs.filter((p) => p.level === lvl)).toHaveLength(perLevel);
+      expect(probs).toHaveLength(100);
+      expect(probs.map((p) => p.level).join()).toBe(rows.map((r) => r.level).join()); // nothing skipped or reordered
+      for (const [lvl, n] of [['easy', 34], ['medium', 33], ['hard', 33]] as const) expect(probs.filter((p) => p.level === lvl)).toHaveLength(n);
       if (cipher === 'cryptarithm')
-        for (const lvl of ['easy', 'medium', 'hard']) expect(probs.filter((p) => p.level === lvl && p.equation!.op === '-').length).toBeGreaterThanOrEqual(5);
+        for (const lvl of ['easy', 'medium', 'hard']) expect(probs.filter((p) => p.level === lvl && p.equation!.op === '-').length).toBeGreaterThanOrEqual(10);
     });
 
     it('has no duplicate puzzles', () => {
@@ -126,6 +127,22 @@ for (const [cipher, csv] of TABS) {
             break;
         }
       });
+    });
+
+    it('typing each right answer into the app is marked correct (and one wrong cell is not)', () => {
+      for (const p of probs) {
+        const plain = lettersOnly(p.plainText), ct = lettersOnly(p.cipherText);
+        const cells: Record<string, string> = {};
+        if (p.kind === 'cryptarithm') for (const [k, v] of Object.entries(p.solution!)) cells[k] = String(v);
+        else if (p.kind === 'substitution') [...ct].forEach((c, i) => (cells[c] = plain[i]));
+        else [...plain].forEach((c, i) => (cells[String(i)] = c));
+        const right: Answer = { cells };
+        expect(isComplete(p, right), p.cipherText).toBe(true);
+        expect(isCorrect(p, right), p.cipherText).toBe(true);
+        const k = Object.keys(cells).find((key) => !(p.given ?? {})[key] && !(p.givenDigits ?? {})[key])!;
+        const wrong = p.kind === 'cryptarithm' ? String((Number(cells[k]) + 1) % 10) : cells[k] === 'E' ? 'T' : 'E';
+        expect(isCorrect(p, { cells: { ...cells, [k]: wrong } }), p.cipherText).toBe(false);
+      }
     });
 
     it('hints tell the truth', () => {

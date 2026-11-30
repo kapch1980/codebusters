@@ -13,7 +13,7 @@ export function AboutPage() {
         <h2>How kids should use it</h2>
         <ol className="steps">
           <li>Follow the mission path on the home page.</li>
-          <li>For each cipher: read the lesson, watch a video, then practice Easy → Medium → Hard. The next level unlocks after 3 solves. The Quick Quiz tab has multiple-choice and fill-in-the-blank questions.</li>
+          <li>For each cipher: read the lesson, watch a video, then practice Easy → Medium → Hard. The next level unlocks after 3 solves. The Quick Quiz tab has multiple-choice and fill-in-the-blank questions. Challenge Sets have 100 puzzles per cipher, opened 10 at a time per level: solve the open ones to unlock the next batch.</li>
           <li>Try the <Link to="/drill">Timed Aristocrat</Link> for speed, then a <Link to="/mock">Mock Test</Link>.</li>
           <li>Print <Link to="/print">worksheets</Link> for offline practice or partner work (Codebusters is a 2-person event!).</li>
         </ol>

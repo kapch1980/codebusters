@@ -15,6 +15,7 @@ import { makeRng, randomSeed } from '../lib/rng';
 import { levelKey } from '../lib/progress';
 import { useProgress } from '../lib/ProgressContext';
 import { loadChallengeSet } from '../lib/sheets';
+import { challengeGroups, isOpen } from '../lib/challengeUnlock';
 
 type Tab = 'learn' | 'practice' | 'quiz' | 'challenges';
 
@@ -179,24 +180,45 @@ function Challenges({ cipher }: { cipher: CipherId }) {
   const [data, setData] = useState<{ problems: Problem[]; fromSheet: boolean }>();
   const [open, setOpen] = useState<number>();
   useEffect(() => { loadChallengeSet(cipher).then(setData); setOpen(undefined); }, [cipher]);
+  const groups = useMemo(
+    () => (data ? challengeGroups(cipher, data.problems, progress.solvedIds, progress.unlockAll) : []),
+    [cipher, data, progress.solvedIds, progress.unlockAll],
+  );
   if (!data) return <p className="muted">Loading challenge sets…</p>;
   const info = cipherInfo(cipher);
   const p = open !== undefined ? data.problems[open] : undefined;
+  const nextOpen = open !== undefined && open < data.problems.length - 1 && isOpen(groups, open + 1) ? open + 1 : undefined;
   return (
     <div>
       <p className="muted">
-        Hand-picked {info.name} puzzles{data.fromSheet ? ' from our challenge sheet' : ''}. Can you clear them all?{' '}
+        Hand-picked {info.name} puzzles{data.fromSheet ? ' from our challenge sheet' : ''}. Solve every open puzzle in a level to unlock the next {groups[0]?.batch ?? 10}.{' '}
         <Link to={`/print?set=${cipher}`}>🖨️ Print this set</Link>
       </p>
-      <div className="challenge-list">
-        {data.problems.map((q, i) => (
-          <button key={q.id} className={`challenge ${open === i ? 'on' : ''} lvl-${q.level}`} onClick={() => setOpen(i)}>
-            <span>{progress.solvedIds.includes(q.id) ? '✅' : '🔐'}</span>
-            <b>#{i + 1}</b>
-            <small>{q.level}</small>
-          </button>
-        ))}
-      </div>
+      {groups.map((g) => {
+        const left = g.items.length - g.open;
+        return (
+          <section key={g.level} className="challenge-level">
+            <h3>
+              <span className="cap">{g.level}</span> <small className="muted">{g.solved} of {g.items.length} solved</small>
+            </h3>
+            <div className="challenge-list">
+              {g.items.slice(0, g.open).map(({ problem: q, index: i, solved }) => (
+                <button key={q.id} className={`challenge ${open === i ? 'on' : ''} lvl-${q.level}`} onClick={() => setOpen(i)}>
+                  <span>{solved ? '✅' : '🔐'}</span>
+                  <b>#{i + 1}</b>
+                </button>
+              ))}
+              {left > 0 && (
+                <div className="challenge locked" title="Solve the open puzzles to unlock more">
+                  <span>🔒</span>
+                  <b>+{Math.min(g.batch, left)} more</b>
+                  <small>solve {g.open - g.solved} more</small>
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      })}
       {p && (
         <ProblemCard
           key={p.id}
@@ -204,7 +226,7 @@ function Challenges({ cipher }: { cipher: CipherId }) {
           onSolved={(stars, _s, effort) => recordSolve(p, stars, effort)}
           onGaveUp={(effort) => recordGiveUp(p, effort)}
           onAbandon={(effort) => recordAbandon(p, effort)}
-          onNext={open! < data.problems.length - 1 ? () => setOpen(open! + 1) : undefined}
+          onNext={nextOpen !== undefined ? () => setOpen(nextOpen) : undefined}
         />
       )}
     </div>

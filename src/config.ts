@@ -37,6 +37,12 @@ export const ADS = {
 export const SOLVES_TO_UNLOCK = 3;
 
 /**
+ * Challenge Sets open in batches per level: the first batch is open, and solving that many at a level
+ * opens the next batch. (?unlock=all opens everything.)
+ */
+export const CHALLENGE_BATCH: Partial<Record<string, number>> & { default: number } = { default: 10, cryptarithm: 15 };
+
+/**
  * Visit counter (shown in the footer). GitHub Pages has no server, so this uses the free
  * Abacus counter API (https://abacus.jasoncameron.dev): no cookies, no personal data, just a number.
  * Each browser tab session counts once. Only the live site counts; local dev just reads the number.
