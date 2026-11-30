@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { generate } from '../ciphers/generate';
+import { generateQuiz } from '../ciphers/quiz';
 import type { CipherId, Level, Problem } from '../ciphers/types';
 import { Solver } from '../components/Solver';
 import { cipherInfo } from '../data/catalog';
@@ -9,22 +10,24 @@ import { makeRng, randomSeed, shuffle } from '../lib/rng';
 import { bonusFor, mmss, useElapsed } from '../lib/useTimer';
 import { useProgress } from '../lib/ProgressContext';
 
-const FULL: [CipherId, Level][] = [
-  ['atbash', 'easy'], ['atbash', 'medium'], ['caesar', 'easy'], ['caesar', 'medium'], ['caesar', 'hard'],
-  ['baconian', 'easy'], ['baconian', 'medium'], ['baconian', 'hard'], ['porta', 'easy'], ['porta', 'medium'],
-  ['porta', 'hard'], ['cryptarithm', 'easy'], ['cryptarithm', 'medium'], ['cryptarithm', 'hard'],
-  ['aristocrat', 'easy'], ['aristocrat', 'medium'], ['aristocrat', 'medium'], ['aristocrat', 'hard'], ['aristocrat', 'hard'],
+// Rules: 20 questions, 5–10 of them multiple choice / fill in the blank. 'quiz' = one of those.
+type Slot = [CipherId, Level | 'quiz'];
+const FULL: Slot[] = [
+  ['atbash', 'quiz'], ['caesar', 'quiz'], ['baconian', 'quiz'], ['porta', 'quiz'], ['cryptarithm', 'quiz'], ['aristocrat', 'quiz'],
+  ['atbash', 'medium'], ['caesar', 'easy'], ['caesar', 'hard'], ['baconian', 'medium'], ['baconian', 'hard'],
+  ['porta', 'easy'], ['porta', 'medium'], ['cryptarithm', 'easy'], ['cryptarithm', 'medium'],
+  ['aristocrat', 'easy'], ['aristocrat', 'medium'], ['aristocrat', 'hard'], ['aristocrat', 'hard'],
 ];
-const MINI: [CipherId, Level][] = [
-  ['atbash', 'easy'], ['caesar', 'easy'], ['caesar', 'medium'], ['baconian', 'easy'], ['porta', 'easy'],
-  ['cryptarithm', 'easy'], ['aristocrat', 'easy'], ['aristocrat', 'easy'], ['aristocrat', 'medium'],
+const MINI: Slot[] = [
+  ['atbash', 'quiz'], ['baconian', 'quiz'], ['aristocrat', 'quiz'],
+  ['atbash', 'easy'], ['caesar', 'easy'], ['baconian', 'easy'], ['porta', 'easy'], ['cryptarithm', 'easy'], ['aristocrat', 'easy'],
 ];
 
 function buildTest(kind: 'full' | 'mini', seed: number): Problem[] {
   const rng = makeRng(seed);
   const timed = generate('aristocrat', kind === 'full' ? 'medium' : 'easy', seed);
   const first: Problem = { ...timed, id: `mock-timed-${seed}`, title: 'Timed Aristocrat (bonus!)', given: undefined, hint: undefined, prompt: 'No hints! Solve it in under 10 minutes for bonus points.' };
-  const rest = (kind === 'full' ? FULL : MINI).map(([c, l], i) => generate(c, l, seed + 1000 + i));
+  const rest = (kind === 'full' ? FULL : MINI).map(([c, l], i) => (l === 'quiz' ? generateQuiz(c, seed + 1000 + i) : generate(c, l, seed + 1000 + i)));
   // Keep easier ciphers roughly first but mix a little, like a real test.
   return [first, ...shuffle(rng, rest).sort((a, b) => a.points - b.points)];
 }
@@ -80,6 +83,7 @@ export function MockPage() {
           <p className="lead">Practice the real thing! Just like test day:</p>
           <ul className="tips">
             <li>Question 1 is a <b>timed Aristocrat</b> with no hint. Solve it in under 10 minutes for bonus points.</li>
+            <li>Some questions are multiple choice or fill in the blank, just like the real test.</li>
             <li>No checking or hints during the test. You find out your score at the end.</li>
             <li>The reference tables (Atbash, Bacon, Porta) are allowed, just like on test day.</li>
             <li>Jump between questions any time. Skip the hard ones and come back!</li>
@@ -115,6 +119,7 @@ export function MockPage() {
               </summary>
               <Solver problem={p} answer={ok ? answers[i] : fullAnswer(p)} onChange={() => {}} readOnly tools={false} />
               {p.kind !== 'cryptarithm' && <p className="answer-line">“{p.plainText}”</p>}
+              {p.explain && <p className="hint">🧠 {p.explain}</p>}
             </details>
           ))}
         </div>

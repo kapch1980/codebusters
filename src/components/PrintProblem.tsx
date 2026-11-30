@@ -41,6 +41,10 @@ export function PrintProblem({ problem: p, n }: { problem: Problem; n: number })
           ))}
         </div>
       )}
+      {p.kind === 'choice' && (
+        <ol className="pp-choices">{p.options!.map((o) => <li key={o}>{o}</li>)}</ol>
+      )}
+      {p.kind === 'blank' && <p className="pp-blank">Answer: ______________________</p>}
       {p.kind === 'baconian' && (
         <div className="pp-text mono">
           {p.cipherText.split(' ').map((g, gi) => (

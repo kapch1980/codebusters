@@ -83,3 +83,32 @@ describe('generators', () => {
         }
       });
 });
+
+import { generateQuiz } from './quiz';
+import { expectedCells, isCorrect } from '../lib/answers';
+
+describe('quiz questions', () => {
+  const ciphers: CipherId[] = ['atbash', 'caesar', 'baconian', 'porta', 'cryptarithm', 'aristocrat'];
+  for (const c of ciphers)
+    it(`${c} quiz questions are well-formed`, () => {
+      for (let seed = 1; seed <= 200; seed++) {
+        const q = generateQuiz(c, seed);
+        expect(q.prompt.length).toBeGreaterThan(5);
+        if (q.kind === 'choice') {
+          expect(q.options!.length).toBeGreaterThanOrEqual(3);
+          expect(new Set(q.options).size).toBe(q.options!.length);
+          expect(q.options).toContain(q.plainText);
+        } else {
+          expect(q.kind).toBe('blank');
+          expect(q.plainText).toMatch(/^[A-Z0-9]+$/);
+        }
+        expect(isCorrect(q, { cells: expectedCells(q) })).toBe(true);
+        expect(isCorrect(q, { cells: { answer: q.kind === 'choice' ? String((q.options!.indexOf(q.plainText) + 1) % q.options!.length) : 'NOPE' } })).toBe(false);
+      }
+    });
+  it('blank answers ignore case and spaces', () => {
+    const q = generateQuiz('caesar', 3);
+    const typed = q.plainText.toLowerCase() + ' ';
+    if (q.kind === 'blank') expect(isCorrect(q, { cells: { answer: typed } })).toBe(true);
+  });
+});

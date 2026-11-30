@@ -22,6 +22,7 @@ export function Layout() {
         </NavLink>
         <nav>
           <NavLink to="/" end>Learn</NavLink>
+          <NavLink to="/quiz">⚡ Quiz</NavLink>
           <NavLink to="/drill">⏱️ Timed</NavLink>
           <NavLink to="/mock">📝 Mock Test</NavLink>
           <NavLink to="/print">🖨️ Print</NavLink>

@@ -1,6 +1,6 @@
 # Challenge Sets: Google Sheet template
 
-Each CSV here becomes **one tab** in your Google Sheet. The tab names must match the file names:
+Each CSV here (15 puzzles each, 90 total) becomes **one tab** in your Google Sheet. The tab names must match the file names:
 `Atbash`, `Caesar`, `Baconian`, `Porta`, `Aristocrat`, `Cryptarithm`.
 
 | Column | What to put |
@@ -15,7 +15,8 @@ Each CSV here becomes **one tab** in your Google Sheet. The tab names must match
 **Cryptarithm:** put the puzzle in `ciphertext`, like `SEND + MORE = MONEY`. Any correct digit assignment is accepted.
 
 ## Hook it up
-1. Create a Google Sheet, then use File → Import → Upload for each CSV with "Insert new sheet(s)", and rename the tabs.
+1. **Easiest:** upload `Codebusters-Challenge-Sets.xlsx` to Google Drive, open it, and choose File → Save as Google Sheets. All 6 tabs come along.
+   (Or create a sheet and use File → Import for each CSV with "Insert new sheet(s)".)
 2. Share → General access → **Anyone with the link → Viewer**.
 3. Copy the ID from the URL `https://docs.google.com/spreadsheets/d/<THIS PART>/edit` into `GOOGLE_SHEET_ID` in `src/config.ts`.
 4. Push to GitHub. Edits to the sheet show up on the site immediately, with no redeploy needed.

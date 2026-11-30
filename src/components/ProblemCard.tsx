@@ -43,9 +43,19 @@ export function ProblemCard({ problem, onSolved, onNext, printHref, noHelp, star
     }
   };
 
+  const quiz = problem.kind === 'choice' || problem.kind === 'blank';
+
   const change = (a: Answer) => {
     setAnswer(a);
+    if (problem.kind === 'choice' && status === 'solving' && !isCorrect(problem, a)) {
+      // Multiple choice: instant feedback, and a wrong pick costs a star.
+      setWrong(new Set(['answer']));
+      setWrongChecks((n) => n + 3);
+      setMessage('Not quite. Try another answer! 🤔');
+      return;
+    }
     if (wrong) setWrong(wrongCells(problem, a)); // live-clear red marks as they fix things
+    if (problem.kind === 'blank') return; // fill-in-the-blank waits for Check
     finish(a, reveals);
   };
 
@@ -56,6 +66,13 @@ export function ProblemCard({ problem, onSolved, onNext, printHref, noHelp, star
   }, []);
 
   const check = () => {
+    if (problem.kind === 'blank') {
+      if (isCorrect(problem, answer)) return finish(answer, reveals);
+      setWrong(new Set(['answer']));
+      setWrongChecks((n) => n + 3);
+      setMessage('Not quite. Check your work and try again! 🤔');
+      return;
+    }
     const w = wrongCells(problem, answer);
     setWrong(w);
     if (w.size) {
@@ -105,27 +122,28 @@ export function ProblemCard({ problem, onSolved, onNext, printHref, noHelp, star
           </div>
         )}
       </div>
-      <p className="prompt">{problem.prompt}</p>
+      <p className={`prompt ${quiz ? 'quiz-q' : ''}`}>{problem.prompt}</p>
       {problem.hint && !noHelp && (showHint ? <p className="hint">💡 {problem.hint}</p> : null)}
 
-      <Solver problem={problem} answer={answer} onChange={change} wrong={wrong} readOnly={status !== 'solving'} />
+      <Solver problem={problem} answer={answer} onChange={change} wrong={wrong} readOnly={status !== 'solving'} onSubmit={check} />
 
       {message && <div className={`msg ${status}`}>{message}</div>}
 
       {status === 'solved' && (
         <div className="win">
           <div className="win-stars">{'★'.repeat(stars)}<span className="dim">{'★'.repeat(3 - stars)}</span></div>
-          <p className="answer-line">“{problem.plainText}”</p>
+          {!quiz && <p className="answer-line">“{problem.plainText}”</p>}
         </div>
       )}
-      {status === 'gaveup' && problem.kind !== 'cryptarithm' && <p className="answer-line">“{problem.plainText}”</p>}
+      {status === 'gaveup' && problem.kind !== 'cryptarithm' && <p className="answer-line">{quiz ? 'Answer: ' : ''}“{problem.plainText}”</p>}
+      {status !== 'solving' && problem.explain && <p className="hint">🧠 {problem.explain}</p>}
 
       <div className="actions">
         {status === 'solving' ? (
           <>
-            <button className="btn primary" onClick={check}>✅ Check</button>
+            {problem.kind !== 'choice' && <button className="btn primary" onClick={check}>✅ Check</button>}
             {!noHelp && problem.hint && !showHint && <button className="btn" onClick={() => setShowHint(true)}>💡 Hint</button>}
-            {!noHelp && <button className="btn" onClick={reveal} title="Costs a star">🔍 Reveal a letter</button>}
+            {!noHelp && !quiz && <button className="btn" onClick={reveal} title="Costs a star">🔍 Reveal a letter</button>}
             {!noHelp && <button className="btn ghost" onClick={giveUp}>🏳️ Show answer</button>}
           </>
         ) : (

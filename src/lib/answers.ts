@@ -27,6 +27,8 @@ export function givenCells(p: Problem): Record<string, string> {
 /** The correct value for every cell. */
 export function expectedCells(p: Problem): Record<string, string> {
   const out: Record<string, string> = {};
+  if (p.kind === 'choice') return { answer: String(p.options!.indexOf(p.plainText)) };
+  if (p.kind === 'blank') return { answer: normBlank(p.plainText) };
   if (p.kind === 'cryptarithm') {
     for (const [k, v] of Object.entries(p.solution ?? {})) out[k] = String(v);
     return out;
@@ -46,7 +48,13 @@ export function expectedCells(p: Problem): Record<string, string> {
 
 export const cellKeys = (p: Problem) => Object.keys(expectedCells(p));
 
-const norm = (p: Problem, v: string | undefined) => (v ? (p.kind === 'baconian' ? normalizeBacon(v.toUpperCase()) : v.toUpperCase()) : '');
+const normBlank = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+const norm = (p: Problem, v: string | undefined) => {
+  if (!v) return '';
+  if (p.kind === 'blank') return normBlank(v);
+  if (p.kind === 'choice') return v;
+  return p.kind === 'baconian' ? normalizeBacon(v.toUpperCase()) : v.toUpperCase();
+};
 
 export function merged(p: Problem, a: Answer) {
   return { ...a.cells, ...givenCells(p) };

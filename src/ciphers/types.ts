@@ -8,8 +8,10 @@ export const LEVELS: Level[] = ['easy', 'medium', 'hard'];
  *  - perLetter:    every position is independent (Porta)
  *  - baconian:     one box per 5-symbol group
  *  - cryptarithm:  pick a digit for each letter
+ *  - choice:       multiple choice (plainText = the correct option)
+ *  - blank:        fill in the blank (plainText = the answer)
  */
-export type SolveKind = 'substitution' | 'perLetter' | 'baconian' | 'cryptarithm';
+export type SolveKind = 'substitution' | 'perLetter' | 'baconian' | 'cryptarithm' | 'choice' | 'blank';
 
 export interface Equation {
   operands: string[]; // e.g. ['SEND', 'MORE']
@@ -34,6 +36,8 @@ export interface Problem {
   equation?: Equation;
   solution?: Record<string, number>; // cryptarithm reference solution
   givenDigits?: Record<string, number>; // cryptarithm revealed letters
+  options?: string[]; // choice
+  explain?: string; // shown after answering a quiz question
   points: number;
   source: 'generated' | 'sheet';
 }

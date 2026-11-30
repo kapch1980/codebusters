@@ -7,6 +7,7 @@ import { baconEncode } from '../ciphers/baconian';
 import { derangement } from '../ciphers/generate';
 import { LEVELS, type CipherId, type Level, type Problem } from '../ciphers/types';
 import { ProblemCard } from '../components/ProblemCard';
+import { QuizRound } from '../components/QuizRound';
 import { Video, VideoPlaceholder } from '../components/Video';
 import { SOLVES_TO_UNLOCK } from '../config';
 import { CIPHERS, cipherInfo, type CipherInfo } from '../data/catalog';
@@ -15,7 +16,7 @@ import { levelKey } from '../lib/progress';
 import { useProgress } from '../lib/ProgressContext';
 import { loadChallengeSet } from '../lib/sheets';
 
-type Tab = 'learn' | 'practice' | 'challenges';
+type Tab = 'learn' | 'practice' | 'quiz' | 'challenges';
 
 export function CipherPage() {
   const { cipher } = useParams();
@@ -37,15 +38,16 @@ export function CipherPage() {
         </div>
       </div>
       <div className="tabs no-print" role="tablist">
-        {(['learn', 'practice', 'challenges'] as Tab[]).map((t) => (
+        {(['learn', 'practice', 'quiz', 'challenges'] as Tab[]).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-            {{ learn: '📖 Learn', practice: '🧩 Practice', challenges: '🏆 Challenge Sets' }[t]}
+            {{ learn: '📖 Learn', practice: '🧩 Practice', quiz: '⚡ Quick Quiz', challenges: '🏆 Challenge Sets' }[t]}
           </button>
         ))}
         <Link to={`/print?c=${info.id}`} className="tab-link">🖨️ Print worksheet</Link>
       </div>
       {tab === 'learn' && <Learn info={info} onPractice={() => setTab('practice')} />}
       {tab === 'practice' && <Practice cipher={info.id} />}
+      {tab === 'quiz' && <QuizRound key={info.id} ciphers={[info.id]} />}
       {tab === 'challenges' && <Challenges cipher={info.id} />}
       <div className="next-prev no-print">
         {i > 0 && <Link to={`/learn/${CIPHERS[i - 1].id}`}>← {CIPHERS[i - 1].emoji} {CIPHERS[i - 1].name}</Link>}

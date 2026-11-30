@@ -7,9 +7,10 @@ A free, fun, self-paced trainer for the Science Olympiad **Codebusters** event (
 ## Features
 - **Learn:** a kid-friendly lesson, a worked example, a "try it yourself" encoder and hand-picked YouTube videos for each cipher
 - **Practice:** unlimited auto-generated puzzles at Easy, Medium and Hard. The next level unlocks after 3 solves. Includes instant checking, hints, reveal-a-letter and stars
-- **Challenge Sets:** hand-picked puzzles loaded from a Google Sheet (one tab per cipher), with built-in samples as a fallback
+- **Quick Quiz:** multiple-choice and fill-in-the-blank questions (fact and generated) for each cipher, plus a mixed quiz
+- **Challenge Sets:** 90 hand-picked puzzles (15 per cipher) loaded from a Google Sheet (one tab per cipher), with the same set built in as a fallback
 - **Timed Aristocrat:** a bonus-point drill using the real formula, `(600 − seconds) / 5`
-- **Mock Test:** a mini version (10 questions, 20 minutes) or a full one (20 questions, 40 minutes), scored like the event
+- **Mock Test:** a mini version (10 questions, 20 minutes) or a full one (20 questions, 40 minutes, 6 of them multiple choice or fill in the blank), scored like the event
 - **Print / PDF:** worksheets for any cipher, level and count, with an answer key, plus a printable reference sheet
 - **Rewards:** points, stars, a daily streak, badges and confetti 🎉
 - **Privacy-first:** no login, progress saved only in the browser, and YouTube loads in privacy-enhanced mode only after a click

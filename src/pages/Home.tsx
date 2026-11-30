@@ -63,6 +63,7 @@ export function Home() {
 
       <h2>🎯 More ways to train</h2>
       <div className="grid4">
+        <Link to="/quiz" className="card feature"><span>⚡</span><h3>Quick Quiz</h3><p>Multiple choice and fill-in-the-blank questions about every cipher.</p></Link>
         <Link to="/drill" className="card feature"><span>⏱️</span><h3>Timed Aristocrat</h3><p>Race the clock for bonus points, just like the real test.</p></Link>
         <Link to="/mock" className="card feature"><span>📝</span><h3>Mock Test</h3><p>A full practice test with every cipher type.</p></Link>
         <Link to="/print" className="card feature"><span>🖨️</span><h3>Printable Worksheets</h3><p>Make a worksheet and save it as a PDF or print it.</p></Link>

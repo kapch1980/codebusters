@@ -14,6 +14,8 @@ export interface SolverProps {
   readOnly?: boolean;
   /** Show helper tables (Atbash/Porta/Bacon/shift wheel). Off in the mock test. */
   tools?: boolean;
+  /** Enter key in a fill-in-the-blank. */
+  onSubmit?: () => void;
 }
 
 /** Keeps a list of inputs so typing a letter jumps to the next box. */
@@ -60,7 +62,53 @@ export function Solver(props: SolverProps) {
       return <BaconianSolver {...props} />;
     case 'cryptarithm':
       return <CryptarithmSolver {...props} />;
+    case 'choice':
+      return <ChoiceSolver {...props} />;
+    case 'blank':
+      return <BlankSolver {...props} />;
   }
+}
+
+/* ───────────────────────── Quiz: multiple choice & fill in the blank ───────────────────────── */
+
+function ChoiceSolver({ problem, answer, onChange, wrong, readOnly }: SolverProps) {
+  const picked = answer.cells.answer;
+  const correct = String(problem.options!.indexOf(problem.plainText));
+  return (
+    <div className="solver choices">
+      {problem.options!.map((o, i) => {
+        const k = String(i);
+        const cls = ['choice-opt', picked === k && 'on', picked === k && wrong?.has('answer') && 'wrong', readOnly && k === correct && 'right'].filter(Boolean).join(' ');
+        return (
+          <button key={i} className={cls} disabled={readOnly} onClick={() => onChange({ ...answer, cells: { answer: k } })}>
+            <span className="opt-letter">{'ABCD'[i]}</span> {o}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function BlankSolver({ problem, answer, onChange, wrong, readOnly, onSubmit }: SolverProps) {
+  const v = answer.cells.answer ?? '';
+  const numeric = /^\d+$/.test(problem.plainText);
+  return (
+    <div className="solver">
+      <input
+        className={`text-in blank-in ${wrong?.has('answer') ? 'wrong' : ''}`}
+        value={v}
+        disabled={readOnly}
+        inputMode={numeric ? 'numeric' : 'text'}
+        autoCapitalize="characters"
+        autoComplete="off"
+        placeholder="Type your answer"
+        aria-label="Your answer"
+        maxLength={30}
+        onKeyDown={(e) => { if (e.key === 'Enter') onSubmit?.(); }}
+        onChange={(e) => onChange({ ...answer, cells: { answer: e.target.value.toUpperCase() } })}
+      />
+    </div>
+  );
 }
 
 /* ───────────────────────── Substitution (Atbash, Caesar, Aristocrat) ───────────────────────── */
