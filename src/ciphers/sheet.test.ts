@@ -23,6 +23,9 @@ describe('bundled challenge sets', () => {
       const lines = read(f).trim().split('\n').length - 1;
       const probs = rowsToProblems(c, read(f));
       expect(probs).toHaveLength(lines);
-      for (const p of probs) if (p.equation) expect(solveCryptarithm(p.equation, p.givenDigits, 3).length).toBe(1);
+      for (const p of probs) if (p.equation) {
+        expect(solveCryptarithm(p.equation, p.givenDigits, 3).length).toBe(1);
+        expect(Object.keys(p.givenDigits ?? {})).toHaveLength(0); // like the real test: no clues
+      }
     });
 });

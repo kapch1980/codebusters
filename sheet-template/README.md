@@ -12,7 +12,7 @@ Each CSV here (15 puzzles each, 90 total) becomes **one tab** in your Google She
 | `hint` | Optional hint text |
 | `points` | Optional. Defaults to the rules-doc value for that cipher and level. |
 
-**Cryptarithm:** put the puzzle in `ciphertext`, like `SEND + MORE = MONEY`. Any correct digit assignment is accepted.
+**Cryptarithm:** put the puzzle in `ciphertext`, like `SEND + MORE = MONEY`. The real test gives **no** digits, so pick puzzles with exactly one answer (the admin dashboard's Content tab flags ones that don't work). `key` can give away digits for beginners, but that isn't how the test works.
 
 ## Hook it up
 1. **Easiest:** upload `Codebusters-Challenge-Sets.xlsx` to Google Drive, open it, and choose File → Save as Google Sheets. All 6 tabs come along.

@@ -176,45 +176,35 @@ export function generate(cipher: CipherId, level: Level, seed: number): Problem 
 }
 
 function generateCryptarithm(level: Level, seed: number, rng: Rng): Problem {
+  // Like the real test: NO digits are given away, so only keep puzzles with exactly one answer.
+  // (~1% of random puzzles qualify; the solver checks thousands per second.)
   const digitsFor = { easy: 2, medium: 3, hard: 4 }[level];
-  for (let attempt = 0; attempt < 400; attempt++) {
+  for (let attempt = 0; attempt < 30000; attempt++) {
     const lo = 10 ** (digitsFor - 1);
     const hi = 10 ** digitsFor - 1;
     let a = randInt(rng, lo, hi);
     let b = randInt(rng, lo, hi);
-    const subtract = level === 'hard' && rng() < 0.5;
+    const subtract = level === 'hard' && rng() < 0.35;
     if (subtract && b > a) [a, b] = [b, a];
     const c = subtract ? a - b : a + b;
     if (subtract && c < lo) continue; // keep result the same width so it looks tidy
     const letters = shuffle(rng, ALPHABET.split('')).slice(0, 10);
     const enc = (n: number) => String(n).split('').map((d) => letters[Number(d)]).join('');
     const eq: Equation = { operands: [enc(a), enc(b)], op: subtract ? '-' : '+', result: enc(c) };
+    if (solveCryptarithm(eq, {}, 2).length !== 1) continue;
     const solution: Record<string, number> = {};
     for (const n of [a, b, c]) for (const d of String(n)) solution[letters[Number(d)]] = Number(d);
-
-    // Reveal letters until the answer is unique.
-    const given: Record<string, number> = {};
-    const order = shuffle(rng, Object.keys(solution));
-    const maxReveals = level === 'hard' ? 1 : level === 'medium' ? 4 : 6;
-    while (solveCryptarithm(eq, given, 2).length > 1 && Object.keys(given).length < maxReveals) {
-      const L = order.find((l) => !(l in given))!;
-      given[L] = solution[L];
-    }
-    if (solveCryptarithm(eq, given, 2).length !== 1) continue;
-    // Keep it a puzzle: at least 2 letters (half on Easy) must be left for the kid to find.
-    const unknown = Object.keys(solution).length - Object.keys(given).length;
-    if (unknown < Math.max(2, Math.ceil(Object.keys(solution).length / 2) - (level === 'easy' ? 1 : 0))) continue;
     return {
       ...base('cryptarithm', level, seed),
       kind: 'cryptarithm',
       title: 'Cryptarithm',
-      prompt: 'Each letter is a different digit (0–9). Find the digit for every letter so the math works!',
+      prompt: 'Each letter is a different digit (0–9). Find the digit for every letter so the math works. There is exactly one answer!',
       cipherText: formatEquation(eq),
       plainText: Object.entries(solution).sort().map(([k, v]) => `${k}=${v}`).join(' '),
       equation: eq,
       solution,
-      givenDigits: given,
-      hint: 'Start with the leftmost column: if the answer is longer than the numbers being added, its first letter must be 1.',
+      givenDigits: {},
+      hint: 'Start with the leftmost column: if the answer is longer than the numbers being added, its first letter must be 1. Then look for a column like A + A = A.',
     };
   }
   throw new Error('Could not build cryptarithm');

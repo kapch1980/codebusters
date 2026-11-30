@@ -72,7 +72,8 @@ describe('generators', () => {
           expect(generate(c, l, seed)).toEqual(p);
           if (p.kind === 'cryptarithm') {
             expect(checkCryptarithm(p.equation!, p.solution!)).toBe(true);
-            expect(solveCryptarithm(p.equation!, p.givenDigits, 2)).toHaveLength(1);
+            expect(solveCryptarithm(p.equation!, {}, 2)).toHaveLength(1); // unique with NO clues
+            expect(p.givenDigits).toEqual({});
           } else {
             expect(p.plainText.length).toBeGreaterThan(0);
           }

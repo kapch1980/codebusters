@@ -421,7 +421,7 @@ function CryptarithmSolver({ problem, answer, onChange, wrong, readOnly }: Solve
         ))}
       </div>
       <p className="small muted">
-        {Object.keys(given).length > 0 && <><span className="legend-given">🔑 shaded</span> = clues we gave you. </>}
+        {Object.keys(given).length > 0 && <><span className="legend-given">🔑 shaded</span> = given by your coach. </>}
         Every letter is a different digit, and numbers never start with 0. Type your digits in the boxes above the tracker.
       </p>
     </div>
