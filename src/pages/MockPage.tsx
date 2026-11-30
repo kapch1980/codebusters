@@ -3,6 +3,7 @@ import { generate } from '../ciphers/generate';
 import { generateQuiz } from '../ciphers/quiz';
 import type { CipherId, Level, Problem } from '../ciphers/types';
 import { Solver } from '../components/Solver';
+import { OFFICIAL_SAMPLE_URL } from '../config';
 import { cipherInfo } from '../data/catalog';
 import { emptyAnswer, fullAnswer, isComplete, isCorrect, type Answer } from '../lib/answers';
 import { celebrate } from '../lib/celebrate';
@@ -87,6 +88,7 @@ export function MockPage() {
             <li>No checking or hints during the test. You find out your score at the end.</li>
             <li>The reference tables (Atbash, Bacon, Porta) are allowed, just like on test day.</li>
             <li>Jump between questions any time. Skip the hard ones and come back!</li>
+            <li>Want to see a real one? <a href={OFFICIAL_SAMPLE_URL} target="_blank" rel="noreferrer">📄 Official 2027 sample questions</a></li>
           </ul>
           <div className="choice">
             <button className="card choice-card" onClick={() => begin('mini')}>

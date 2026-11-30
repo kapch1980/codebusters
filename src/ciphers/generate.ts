@@ -1,4 +1,4 @@
-import { QUOTES, WORDS, quotesByLength } from '../data/quotes';
+import { QUOTES, WORDS, quotesByLength, topicOf } from '../data/quotes';
 import { makeRng, pick, randInt, shuffle, type Rng } from '../lib/rng';
 import { ALPHABET, frequencies, lettersOnly } from '../lib/text';
 import { HALF_A, HALF_B, baconEncode, normalizeBacon } from './baconian';
@@ -140,6 +140,21 @@ export function generate(cipher: CipherId, level: Level, seed: number): Problem 
       }[level];
       const keyword = pick(rng, keys);
       const plain = quoteFor(rng, level, level === 'easy' ? [8, 20] : level === 'medium' ? [18, 35] : [30, 60]);
+      if (level === 'hard') {
+        // Like the 2027 sample: spaces removed, plus a hint word the message contains.
+        const crib = pick(rng, plain.split(/[^A-Z]+/).filter((w) => w.length >= 5).concat(plain.split(/[^A-Z]+/).filter((w) => w.length === 4)).slice(0, 6));
+        return {
+          ...base(cipher, level, seed),
+          kind: 'perLetter',
+          title: 'Porta (no spaces)',
+          prompt: `Keyword: ${keyword}. The spaces have been removed. Decode every letter, then find where the words start and end.`,
+          cipherText: porta(lettersOnly(plain), keyword),
+          plainText: plain,
+          keyword,
+          hint: `The message contains the word “${crib}”.`,
+          hintAlwaysShown: true,
+        };
+      }
       return {
         ...base(cipher, level, seed),
         kind: 'perLetter',
@@ -155,7 +170,7 @@ export function generate(cipher: CipherId, level: Level, seed: number): Problem 
     case 'aristocrat': {
       const plain = quoteFor(rng, level, level === 'easy' ? [18, 32] : level === 'medium' ? [28, 50] : [45, 90]);
       const map = derangement(rng);
-      const reveal = level === 'easy' ? Math.ceil(new Set(lettersOnly(plain)).size * 0.4) : level === 'medium' ? 3 : 0;
+      const reveal = level === 'easy' ? Math.ceil(new Set(lettersOnly(plain)).size * 0.4) : 0; // medium gets a topic hint instead
       return {
         ...base(cipher, level, seed),
         kind: 'substitution',
@@ -163,7 +178,7 @@ export function generate(cipher: CipherId, level: Level, seed: number): Problem 
         prompt:
           level === 'hard'
             ? 'No hints! Every letter is swapped for a different letter. Use letter counts and short words.'
-            : 'Every letter is swapped for a different letter. Some are filled in to get you started.',
+            : `Solve this Aristocrat about ${topicOf(plain)}. Every letter is swapped for a different letter${level === 'easy' ? ', and some are filled in to get you started' : ''}.`,
         cipherText: substitute(plain, map),
         plainText: plain,
         given: reveal ? revealSome(rng, plain, map, reveal) : undefined,
@@ -183,7 +198,8 @@ function generateCryptarithm(level: Level, seed: number, rng: Rng): Problem {
     const lo = 10 ** (digitsFor - 1);
     const hi = 10 ** digitsFor - 1;
     let a = randInt(rng, lo, hi);
-    let b = randInt(rng, lo, hi);
+    // Like the 2027 sample (FLY + FLY = BUZ), sometimes add a word to itself.
+    let b = level !== 'hard' && rng() < 0.4 ? a : randInt(rng, lo, hi);
     const subtract = level === 'hard' && rng() < 0.35;
     if (subtract && b > a) [a, b] = [b, a];
     const c = subtract ? a - b : a + b;

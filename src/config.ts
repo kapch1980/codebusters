@@ -72,3 +72,6 @@ export const FIREBASE_CONFIG = {
 export const USE_FIREBASE_EMULATOR = import.meta.env.VITE_FIREBASE_EMULATOR === '1';
 
 export const CLOUD_ENABLED = USE_FIREBASE_EMULATOR || !!FIREBASE_CONFIG.apiKey;
+
+/** Official sample questions (public PDF from the event organizers), linked from Reference + Mock Test. */
+export const OFFICIAL_SAMPLE_URL = 'https://drive.google.com/file/d/1UdI3MbDG1nCkwYoT_wumDIsTq_LFHC60/view';

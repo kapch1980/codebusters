@@ -465,3 +465,5 @@ select { font: inherit; padding: 0.45rem 0.6rem; border-radius: 10px; border: 2p
 .ccell.given small::before { content: '🔑'; font-size: 0.6rem; margin-right: 1px; }
 .ccell.typed small { color: var(--ink); }
 .legend-given { background: var(--given); border-radius: 6px; padding: 0 0.35rem; color: var(--brand); font-weight: 600; }
+/* long words / no-space ciphers (Porta hard) wrap instead of overflowing */
+.word, .pp-word { flex-wrap: wrap; }
