@@ -13,3 +13,14 @@ export function useElapsed(start: number | undefined, running = true) {
 
 export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export const bonusFor = (seconds: number) => (seconds < 600 ? Math.round((600 - seconds) / 5) : 0);
+
+/** Friendly duration: 45s, 12m, 1h 5m, 26.5h */
+export function fmtDuration(sec: number): string {
+  if (!sec || sec < 1) return '0m';
+  if (sec < 60) return `${Math.round(sec)}s`;
+  const m = Math.round(sec / 60);
+  if (m < 60) return `${m}m`;
+  const h = sec / 3600;
+  if (h < 10) return `${Math.floor(h)}h ${Math.round((h % 1) * 60)}m`;
+  return `${h.toFixed(1)}h`;
+}

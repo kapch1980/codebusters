@@ -65,6 +65,8 @@ export const totalsOf = (p: Progress) => ({
   badges: p.badges.length,
   streak: p.streak.count,
   bestMock: p.mockTests.reduce((m, t) => Math.max(m, t.score + t.bonus), 0),
+  timeSec: p.timeSec ?? 0,
+  hints: p.hints ?? 0,
 });
 
 export async function saveCloudProgress(user: CloudUser, p: Progress, isNew = false) {

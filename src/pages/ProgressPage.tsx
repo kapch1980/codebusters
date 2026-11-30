@@ -5,7 +5,7 @@ import { CIPHERS } from '../data/catalog';
 import { BADGES } from '../lib/badges';
 import { emptyProgress, levelKey } from '../lib/progress';
 import { useProgress } from '../lib/ProgressContext';
-import { mmss } from '../lib/useTimer';
+import { fmtDuration, mmss } from '../lib/useTimer';
 
 export function ProgressPage() {
   const { progress, update, cloudEnabled, user, signIn, signOut, syncState } = useProgress();
@@ -45,6 +45,11 @@ export function ProgressPage() {
         <div className="stat"><b>🔥 {progress.streak.count}</b><small>day streak (best {progress.streak.best})</small></div>
         <div className="stat"><b>⏱️ {progress.bestBonus}</b><small>best bonus{progress.bestBonusSeconds ? ` · ${mmss(progress.bestBonusSeconds)}` : ''}</small></div>
       </div>
+      <div className="stats" style={{ marginTop: '0.8rem' }}>
+        <div className="stat"><b>⏳ {fmtDuration(progress.timeSec ?? 0)}</b><small>time practicing on the site</small></div>
+        <div className="stat"><b>🧩 {fmtDuration(Object.values(progress.puzzleSec ?? {}).reduce((a, b) => a + b, 0))}</b><small>time spent on puzzles</small></div>
+        <div className="stat"><b>💡 {progress.hints ?? 0}</b><small>hints and letter reveals used</small></div>
+      </div>
 
       <h2>Badges ({progress.badges.length}/{BADGES.length})</h2>
       <div className="badges">
@@ -63,7 +68,7 @@ export function ProgressPage() {
       <h2>Cipher by cipher</h2>
       <div className="card scroll-x">
         <table className="progress-table">
-          <thead><tr><th>Cipher</th>{LEVELS.map((l) => <th key={l}>{l}</th>)}</tr></thead>
+          <thead><tr><th>Cipher</th>{LEVELS.map((l) => <th key={l}>{l}</th>)}<th>Time</th></tr></thead>
           <tbody>
             {CIPHERS.map((c) => (
               <tr key={c.id}>
@@ -74,6 +79,7 @@ export function ProgressPage() {
                     <br /><small className="muted">⭐ {progress.stars[levelKey(c.id, l)] ?? 0}</small>
                   </td>
                 ))}
+                <td>{fmtDuration(Object.entries(progress.puzzleSec ?? {}).filter(([k]) => k.startsWith(c.id + ':')).reduce((a, [, v]) => a + v, 0))}</td>
               </tr>
             ))}
           </tbody>

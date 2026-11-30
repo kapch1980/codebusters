@@ -9,13 +9,17 @@ import { mergeProgress } from './mergeProgress';
 import { activeStore, bumpStreak, emptyProgress, type Progress } from './progress';
 import { unlockFlag } from './urlFlags';
 
+/** How much help/time a puzzle took (for the kid's stats and the admin dashboard). */
+export interface Effort { seconds: number; hint: boolean; reveals: number }
+
 /** Something to pop up in the corner: a new badge or a notice. */
 export interface Toast { emoji: string; name: string; label?: string }
 
 interface Ctx {
   progress: Progress;
-  recordSolve: (p: Problem, stars: number) => { firstTime: boolean };
-  recordGiveUp: (p: Problem) => void;
+  recordSolve: (p: Problem, stars: number, effort?: Effort) => { firstTime: boolean };
+  recordGiveUp: (p: Problem, effort?: Effort) => void;
+  recordAbandon: (p: Problem, effort: Effort) => void;
   recordBonus: (bonus: number, seconds: number) => void;
   recordMock: (score: number, max: number, bonus: number) => void;
   update: (fn: (p: Progress) => Progress) => void;
@@ -35,6 +39,32 @@ const ProgressCtx = createContext<Ctx | null>(null);
 
 /** Quiz answers are tracked separately so they don't unlock puzzle levels. */
 const statLevel = (p: Problem) => (p.kind === 'choice' || p.kind === 'blank' ? 'quiz' : p.level);
+
+/** Counter fields for time/hints on one puzzle (zero values dropped to keep writes small). */
+function effortFields(prob: Problem, e?: Effort): Record<string, number> {
+  if (!e) return {};
+  const lvl = statLevel(prob);
+  const helped = (e.hint ? 1 : 0) + e.reveals;
+  const f: Record<string, number> = {
+    [statKey('ts', prob.cipher, lvl)]: e.seconds,
+    puzzleSec: e.seconds,
+    [statKey('h', prob.cipher, lvl)]: e.hint ? 1 : 0,
+    [statKey('r', prob.cipher, lvl)]: e.reveals,
+    hints: helped,
+  };
+  return Object.fromEntries(Object.entries(f).filter(([, v]) => v > 0));
+}
+
+/** Add puzzle time + hints to the kid's own progress. */
+const addEffort = (p: Progress, prob: Problem, e?: Effort): Progress => {
+  if (!e) return p;
+  const k = `${prob.cipher}:${statLevel(prob)}`;
+  return {
+    ...p,
+    puzzleSec: { ...(p.puzzleSec ?? {}), [k]: ((p.puzzleSec ?? {})[k] ?? 0) + e.seconds },
+    hints: (p.hints ?? 0) + (e.hint ? 1 : 0) + e.reveals,
+  };
+};
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<Progress>(() => activeStore.load());
@@ -154,11 +184,12 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const recordSolve = useCallback(
-    (prob: Problem, stars: number) => {
+    (prob: Problem, stars: number, effort?: Effort) => {
       const firstTime = !progress.solvedIds.includes(prob.id);
       const lvl = statLevel(prob);
-      if (firstTime) track({ solves: 1, [statKey('s', prob.cipher, lvl)]: 1, [statKey('t', prob.cipher, lvl)]: stars });
-      update((p) => {
+      if (firstTime) track({ solves: 1, [statKey('s', prob.cipher, lvl)]: 1, [statKey('t', prob.cipher, lvl)]: stars, ...effortFields(prob, effort) });
+      update((p0) => {
+        const p = addEffort(p0, prob, effort);
         if (p.solvedIds.includes(prob.id)) return bumpStreak(p);
         const k = `${prob.cipher}:${lvl}`;
         return bumpStreak({
@@ -174,8 +205,44 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [progress.solvedIds, update],
   );
 
-  const recordGiveUp = useCallback((prob: Problem) => {
-    track({ giveups: 1, [statKey('g', prob.cipher, statLevel(prob))]: 1 });
+  const recordGiveUp = useCallback((prob: Problem, effort?: Effort) => {
+    track({ giveups: 1, [statKey('g', prob.cipher, statLevel(prob))]: 1, ...effortFields(prob, effort) });
+    if (effort) setProgress((p) => addEffort(p, prob, effort));
+  }, []);
+
+  const recordAbandon = useCallback((prob: Problem, effort: Effort) => {
+    track({ [statKey('x', prob.cipher, statLevel(prob))]: 1, ...effortFields(prob, effort) });
+    setProgress((p) => addEffort(p, prob, effort));
+  }, []);
+
+  // Active time on the site: counts only while the tab is visible AND someone touched it in the last minute.
+  useEffect(() => {
+    let lastInput = Date.now();
+    let pending = 0;
+    const touch = () => { lastInput = Date.now(); };
+    const events = ['pointerdown', 'keydown', 'scroll', 'touchstart', 'mousemove'] as const;
+    events.forEach((e) => window.addEventListener(e, touch, { passive: true }));
+    const tick = setInterval(() => {
+      if (document.visibilityState === 'visible' && Date.now() - lastInput < 60_000) pending += 10;
+    }, 10_000);
+    const flush = () => {
+      if (pending < 10) return;
+      const n = pending;
+      pending = 0;
+      track({ activeSec: n });
+      setProgress((p) => ({ ...p, timeSec: (p.timeSec ?? 0) + n }));
+    };
+    const every = setInterval(flush, 60_000);
+    const onVis = () => { if (document.visibilityState === 'hidden') flush(); };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', flush);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, touch));
+      clearInterval(tick);
+      clearInterval(every);
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('pagehide', flush);
+    };
   }, []);
 
   const recordBonus = useCallback(
@@ -210,7 +277,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   return (
     <ProgressCtx.Provider
       value={{
-        progress, recordSolve, recordGiveUp, recordBonus, recordMock, update, toast,
+        progress, recordSolve, recordGiveUp, recordAbandon, recordBonus, recordMock, update, toast,
         dismissToast: () => setToast((t) => t.slice(1)),
         cloudEnabled: CLOUD_ENABLED, user, authReady, isAdmin, signIn, signOut, syncState,
       }}

@@ -18,6 +18,9 @@ export interface Progress {
   badges: string[];
   unlockAll: boolean;
   name?: string; // optional nickname, stays on device
+  timeSec: number; // active time on the site
+  puzzleSec: Record<string, number>; // `${cipher}:${level}` -> seconds spent on puzzles
+  hints: number; // hints shown + letters revealed
 }
 
 export interface ProgressStore {
@@ -36,6 +39,9 @@ export const emptyProgress = (): Progress => ({
   streak: { lastDay: '', count: 0, best: 0 },
   badges: [],
   unlockAll: false,
+  timeSec: 0,
+  puzzleSec: {},
+  hints: 0,
 });
 
 const KEY = 'codebusters-academy:v1';

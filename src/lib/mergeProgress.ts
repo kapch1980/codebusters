@@ -27,5 +27,8 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     badges: [...new Set([...a.badges, ...b.badges])],
     unlockAll: a.unlockAll || b.unlockAll,
     name: a.name || b.name,
+    timeSec: Math.max(a.timeSec ?? 0, b.timeSec ?? 0),
+    puzzleSec: maxMap(a.puzzleSec ?? {}, b.puzzleSec ?? {}),
+    hints: Math.max(a.hints ?? 0, b.hints ?? 0),
   };
 }

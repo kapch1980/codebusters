@@ -59,11 +59,11 @@ export function DrillPage() {
         problem={problem}
         noHelp
         startedAt={start}
-        onSolved={(_, seconds) => {
+        onSolved={(_, seconds, effort) => {
           const bonus = bonusFor(seconds);
           setResult({ seconds, bonus });
           recordBonus(bonus, seconds);
-          recordSolve(problem, 3);
+          recordSolve(problem, 3, effort);
         }}
       />
     </div>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Effort } from '../lib/ProgressContext';
 import { Link } from 'react-router-dom';
 import type { Problem } from '../ciphers/types';
 import { cellToReveal, emptyAnswer, fullAnswer, isComplete, isCorrect, wrongCells, type Answer } from '../lib/answers';
@@ -13,8 +14,10 @@ export const starsFor = (reveals: number, wrongChecks: number) => Math.max(1, 3 
 
 interface Props {
   problem: Problem;
-  onSolved?: (stars: number, seconds: number) => void;
-  onGaveUp?: () => void;
+  onSolved?: (stars: number, seconds: number, effort: Effort) => void;
+  onGaveUp?: (effort: Effort) => void;
+  /** Called if the kid leaves (next puzzle, other page) after working on it 15s+ without finishing. */
+  onAbandon?: (effort: Effort) => void;
   onNext?: () => void;
   printHref?: string;
   /** Drill mode: no reveals, no hints. */
@@ -22,7 +25,7 @@ interface Props {
   startedAt?: number;
 }
 
-export function ProblemCard({ problem, onSolved, onGaveUp, onNext, printHref, noHelp, startedAt }: Props) {
+export function ProblemCard({ problem, onSolved, onGaveUp, onAbandon, onNext, printHref, noHelp, startedAt }: Props) {
   const { cloudEnabled, user, signIn } = useProgress();
   const [answer, setAnswer] = useState<Answer>(emptyAnswer);
   const [wrong, setWrong] = useState<Set<string>>();
@@ -32,6 +35,28 @@ export function ProblemCard({ problem, onSolved, onGaveUp, onNext, printHref, no
   const [showHint, setShowHint] = useState(!!problem.hintAlwaysShown);
   const [message, setMessage] = useState<string>();
   const start = useRef(startedAt ?? Date.now());
+  const hintUsed = useRef(false);
+  const statusRef = useRef(status);
+  statusRef.current = status;
+  const revealsRef = useRef(0);
+  revealsRef.current = reveals;
+  /** Seconds on this puzzle, capped at 30 min so a forgotten tab doesn't skew the stats. */
+  const effort = (revealCount = revealsRef.current): Effort => ({
+    seconds: Math.min(1800, Math.round((Date.now() - start.current) / 1000)),
+    hint: hintUsed.current,
+    reveals: revealCount,
+  });
+  const abandonRef = useRef(onAbandon);
+  abandonRef.current = onAbandon;
+  useEffect(
+    () => () => {
+      // Unmounting while still working on it = left unfinished.
+      const e = effort();
+      if (statusRef.current === 'solving' && e.seconds >= 15) abandonRef.current?.(e);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
   const info = cipherInfo(problem.cipher);
 
   const finish = (a: Answer, revealCount: number) => {
@@ -42,7 +67,7 @@ export function ProblemCard({ problem, onSolved, onGaveUp, onNext, printHref, no
       const stars = starsFor(revealCount, wrongChecks);
       setMessage(PRAISE[Math.floor(Math.random() * PRAISE.length)]);
       celebrate(stars === 3 ? 'big' : 'small');
-      onSolved?.(stars, Math.round((Date.now() - start.current) / 1000));
+      onSolved?.(stars, Math.round((Date.now() - start.current) / 1000), effort(revealCount));
     }
   };
 
@@ -101,7 +126,7 @@ export function ProblemCard({ problem, onSolved, onGaveUp, onNext, printHref, no
   const giveUp = () => {
     setAnswer(fullAnswer(problem));
     setStatus('gaveup');
-    onGaveUp?.();
+    onGaveUp?.(effort());
     setWrong(undefined);
     setMessage('Here’s the answer. Study it, then try a new one. You’ve got this!');
   };
@@ -151,7 +176,7 @@ export function ProblemCard({ problem, onSolved, onGaveUp, onNext, printHref, no
         {status === 'solving' ? (
           <>
             {problem.kind !== 'choice' && <button className="btn primary" onClick={check}>✅ Check</button>}
-            {!noHelp && problem.hint && !showHint && <button className="btn" onClick={() => setShowHint(true)}>💡 Hint</button>}
+            {!noHelp && problem.hint && !showHint && <button className="btn" onClick={() => { hintUsed.current = true; setShowHint(true); }}>💡 Hint</button>}
             {!noHelp && !quiz && <button className="btn" onClick={reveal} title="Costs a star">🔍 Reveal a letter</button>}
             {!noHelp && <button className="btn ghost" onClick={giveUp}>🏳️ Show answer</button>}
           </>

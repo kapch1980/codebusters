@@ -130,7 +130,7 @@ function TryIt({ cipher }: { cipher: CipherId }) {
 }
 
 function Practice({ cipher }: { cipher: CipherId }) {
-  const { progress, recordSolve, recordGiveUp } = useProgress();
+  const { progress, recordSolve, recordGiveUp, recordAbandon } = useProgress();
   const [params, setParams] = useSearchParams();
   const unlocked = (l: Level) => {
     if (progress.unlockAll || l === 'easy') return true;
@@ -162,8 +162,9 @@ function Practice({ cipher }: { cipher: CipherId }) {
         key={problem.id}
         problem={problem}
         printHref={`/print?c=${cipher}&l=${level}&seeds=${seed}`}
-        onSolved={(stars) => { recordSolve(problem, stars); setStreakInRow((s) => s + 1); }}
-        onGaveUp={() => { recordGiveUp(problem); setStreakInRow(0); }}
+        onSolved={(stars, _s, effort) => { recordSolve(problem, stars, effort); setStreakInRow((s) => s + 1); }}
+        onGaveUp={(effort) => { recordGiveUp(problem, effort); setStreakInRow(0); }}
+        onAbandon={(effort) => recordAbandon(problem, effort)}
         onNext={() => setSeed(randomSeed())}
       />
       <p className="center small muted no-print">
@@ -174,7 +175,7 @@ function Practice({ cipher }: { cipher: CipherId }) {
 }
 
 function Challenges({ cipher }: { cipher: CipherId }) {
-  const { progress, recordSolve, recordGiveUp } = useProgress();
+  const { progress, recordSolve, recordGiveUp, recordAbandon } = useProgress();
   const [data, setData] = useState<{ problems: Problem[]; fromSheet: boolean }>();
   const [open, setOpen] = useState<number>();
   useEffect(() => { loadChallengeSet(cipher).then(setData); setOpen(undefined); }, [cipher]);
@@ -200,8 +201,9 @@ function Challenges({ cipher }: { cipher: CipherId }) {
         <ProblemCard
           key={p.id}
           problem={p}
-          onSolved={(stars) => recordSolve(p, stars)}
-          onGaveUp={() => recordGiveUp(p)}
+          onSolved={(stars, _s, effort) => recordSolve(p, stars, effort)}
+          onGaveUp={(effort) => recordGiveUp(p, effort)}
+          onAbandon={(effort) => recordAbandon(p, effort)}
           onNext={open! < data.problems.length - 1 ? () => setOpen(open! + 1) : undefined}
         />
       )}

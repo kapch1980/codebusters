@@ -7,6 +7,7 @@ import type { UserRow } from '../lib/firebase';
 import { useProgress } from '../lib/ProgressContext';
 import { clearSetCache, diagnoseSet, type SetReport } from '../lib/sheets';
 import { fetchVisits } from '../lib/visits';
+import { fmtDuration } from '../lib/useTimer';
 
 type Tab = 'overview' | 'ciphers' | 'users' | 'content';
 type Daily = { day: string; counts: Record<string, number> };
@@ -132,6 +133,12 @@ function Overview({ users, days, byDay, sum, visits }: {
         <Stat value={solves + giveups ? `${Math.round((giveups / (solves + giveups)) * 100)}%` : '–'} label="gave up (show answer)" />
       </div>
       <div className="stats">
+        <Stat value={fmtDuration(sum('activeSec'))} label={`time on site · last ${days.length} days`} />
+        <Stat value={sum('sessions') ? fmtDuration(sum('activeSec') / sum('sessions')) : '–'} label="average time per session" />
+        <Stat value={solves + giveups ? fmtDuration(sum('puzzleSec') / (solves + giveups)) : '–'} label="average time per puzzle" />
+        <Stat value={sum('hints')} label={`hints used (${solves + giveups ? Math.round((sum('hints') / (solves + giveups)) * 10) / 10 : 0} per puzzle)`} />
+      </div>
+      <div className="stats">
         <Stat value={users.length} label={`logged-in users (${newUsers} new)`} />
         <Stat value={activeWithin(DAY)} label="active today" />
         <Stat value={activeWithin(7 * DAY)} label="active this week" />
@@ -140,9 +147,14 @@ function Overview({ users, days, byDay, sum, visits }: {
       <div className="chart-grid">
         <div className="card"><h3>Sessions per day</h3><BarChart data={series('sessions')} unit="sessions" /></div>
         <div className="card"><h3>Puzzles solved per day</h3><BarChart data={series('solves')} unit="solved" /></div>
+        <div className="card">
+          <h3>Minutes on site per day</h3>
+          <BarChart data={days.map((d) => ({ label: d, value: Math.round((byDay.get(d)?.activeSec ?? 0) / 60) }))} unit="minutes" />
+        </div>
       </div>
       <p className="small muted">
-        Sessions and solves count everyone, logged in or not, with no personal data. “Total visits” comes from the footer counter.
+        Sessions, solves, time and hints count everyone, logged in or not, with no personal data. Time on site only counts while the tab is open
+        and someone touched it in the last minute. Puzzle time is capped at 30 minutes per puzzle. “Total visits” comes from the footer counter.
         Mock tests: {sum('mocks')} · Timed drills: {sum('drills')} in this range.
       </p>
     </>
@@ -209,17 +221,31 @@ const roundedTop = (x: number, y: number, w: number, h: number, r: number) =>
 /* ───────────── Cipher stats ───────────── */
 
 function CipherStats({ sum, range }: { sum: (k: string) => number; range: number }) {
-  const [sortBy, setSortBy] = useState<'path' | 'giveup'>('path');
+  const [sortBy, setSortBy] = useState<'path' | 'giveup' | 'time' | 'hints'>('path');
   const rows = CIPHERS.flatMap((c) =>
     LEVELS.map((l) => {
       const solves = sum(`s_${c.id}_${l}`);
       const giveups = sum(`g_${c.id}_${l}`);
       const stars = sum(`t_${c.id}_${l}`);
       const tries = solves + giveups;
-      return { c, l, solves, giveups, avgStars: solves ? stars / solves : 0, rate: tries ? giveups / tries : 0, tries };
+      const left = sum(`x_${c.id}_${l}`);
+      const secs = sum(`ts_${c.id}_${l}`);
+      const hints = sum(`h_${c.id}_${l}`) + sum(`r_${c.id}_${l}`);
+      return {
+        c, l, solves, giveups, left, secs, hints, tries,
+        avgStars: solves ? stars / solves : 0,
+        rate: tries ? giveups / tries : 0,
+        avgSec: tries + left ? secs / (tries + left) : 0,
+        hintRate: tries + left ? hints / (tries + left) : 0,
+      };
     }),
   );
-  const sorted = sortBy === 'giveup' ? [...rows].sort((a, b) => b.rate - a.rate || b.tries - a.tries) : rows;
+  const sorted =
+    sortBy === 'giveup' ? [...rows].sort((a, b) => b.rate - a.rate || b.tries - a.tries)
+    : sortBy === 'time' ? [...rows].sort((a, b) => b.avgSec - a.avgSec)
+    : sortBy === 'hints' ? [...rows].sort((a, b) => b.hintRate - a.hintRate)
+    : rows;
+  const totalSecs = rows.reduce((s, r) => s + r.secs, 0);
   const hardest = [...rows].filter((r) => r.tries >= 5).sort((a, b) => b.rate - a.rate).slice(0, 3);
 
   return (
@@ -235,9 +261,12 @@ function CipherStats({ sum, range }: { sum: (k: string) => number; range: number
           <span className="small muted">Sort:</span>
           <button className={`chip ${sortBy === 'path' ? 'on' : ''}`} onClick={() => setSortBy('path')}>Learning path</button>
           <button className={`chip ${sortBy === 'giveup' ? 'on' : ''}`} onClick={() => setSortBy('giveup')}>Most give-ups</button>
+          <button className={`chip ${sortBy === 'time' ? 'on' : ''}`} onClick={() => setSortBy('time')}>Slowest</button>
+          <button className={`chip ${sortBy === 'hints' ? 'on' : ''}`} onClick={() => setSortBy('hints')}>Most hints</button>
+          <span className="small muted">· {fmtDuration(totalSecs)} spent on puzzles</span>
         </div>
         <table className="progress-table admin-table">
-          <thead><tr><th>Cipher</th><th>Level</th><th>Solved</th><th>Avg ★</th><th>Gave up</th><th>Give-up rate</th></tr></thead>
+          <thead><tr><th>Cipher</th><th>Level</th><th>Solved</th><th>Avg ★</th><th>Gave up</th><th>Give-up rate</th><th>Left unfinished</th><th>Hints / puzzle</th><th>Avg time</th><th>Total time</th></tr></thead>
           <tbody>
             {sorted.map((r) => (
               <tr key={r.c.id + r.l}>
@@ -251,12 +280,16 @@ function CipherStats({ sum, range }: { sum: (k: string) => number; range: number
                     <span className="rate"><span className="rate-bar" style={{ width: `${Math.max(2, r.rate * 100)}%` }} /> {Math.round(r.rate * 100)}%</span>
                   ) : <span className="muted">no data</span>}
                 </td>
+                <td>{r.left || '–'}</td>
+                <td>{r.tries + r.left ? r.hintRate.toFixed(1) : '–'}</td>
+                <td>{r.secs ? fmtDuration(r.avgSec) : '–'}</td>
+                <td>{r.secs ? fmtDuration(r.secs) : '–'}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="small muted">A high give-up rate or a low star average means kids find that level too hard. Consider easier challenge-set puzzles or better hints there.</p>
+      <p className="small muted">A high give-up rate, lots of hints, a long average time or a low star average means kids find that level too hard. Consider easier challenge-set puzzles or better hints there. “Left unfinished” = moved on after 15+ seconds without solving.</p>
     </>
   );
 }
@@ -286,9 +319,9 @@ function Users({ users, onChange }: { users: UserRow[]; onChange: () => void }) 
   };
 
   const downloadCsv = () => {
-    const head = 'name,email,joined,last_active,points,solved,badges,best_mock';
+    const head = 'name,email,joined,last_active,time_on_site_minutes,points,solved,hints,badges,best_mock';
     const esc = (s: string) => `"${s.replace(/"/g, '""')}"`;
-    const lines = list.map((u) => [esc(u.name), esc(u.email), u.createdAt?.toISOString() ?? '', u.lastActive?.toISOString() ?? '', u.totals.points, u.totals.solved, u.totals.badges, u.totals.bestMock].join(','));
+    const lines = list.map((u) => [esc(u.name), esc(u.email), u.createdAt?.toISOString() ?? '', u.lastActive?.toISOString() ?? '', Math.round((u.totals.timeSec ?? 0) / 60), u.totals.points, u.totals.solved, u.totals.hints ?? 0, u.totals.badges, u.totals.bestMock].join(','));
     const url = URL.createObjectURL(new Blob([[head, ...lines].join('\n')], { type: 'text/csv' }));
     const a = document.createElement('a');
     a.href = url;
@@ -310,7 +343,7 @@ function Users({ users, onChange }: { users: UserRow[]; onChange: () => void }) 
         <p className="muted">No logged-in users yet. Users show up here after they press “Log in to save your progress”.</p>
       ) : (
         <table className="progress-table admin-table">
-          <thead><tr><th>User</th><th>Joined</th><th>Last active</th><th>Points</th><th>Solved</th><th>Badges</th><th>Best mock</th><th /></tr></thead>
+          <thead><tr><th>User</th><th>Joined</th><th>Last active</th><th>Time on site</th><th>Points</th><th>Solved</th><th>Hints</th><th>Badges</th><th>Best mock</th><th /></tr></thead>
           <tbody>
             {list.map((u) => (
               <tr key={u.uid}>
@@ -320,8 +353,10 @@ function Users({ users, onChange }: { users: UserRow[]; onChange: () => void }) 
                 </td>
                 <td>{when(u.createdAt)}</td>
                 <td>{when(u.lastActive)}</td>
+                <td>{fmtDuration(u.totals.timeSec ?? 0)}</td>
                 <td>{u.totals.points.toLocaleString()}</td>
                 <td>{u.totals.solved}</td>
+                <td>{u.totals.hints ?? 0}</td>
                 <td>{u.totals.badges}</td>
                 <td>{u.totals.bestMock || '–'}</td>
                 <td className="row-actions">
