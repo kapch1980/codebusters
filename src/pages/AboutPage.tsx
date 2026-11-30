@@ -25,7 +25,11 @@ export function AboutPage() {
         </p>
         <h2>Privacy</h2>
         <p>
-          No accounts, no sign-up, and no personal information collected. Progress is stored only in this browser (localStorage).
+          No sign-up is needed. Progress is stored in this browser (localStorage).
+          <b> Logging in is optional:</b> if a parent or coach logs in with Google to save progress across devices, we store
+          the account’s name, email and the practice progress (stars, badges, scores) in Google Firebase, and nothing else.
+          We recommend a parent logs in for kids under 13. To delete a saved account, contact the site owner.
+          Anonymous totals (like “puzzles solved today”) are counted without any personal information.
           Videos use YouTube’s privacy-enhanced mode and only load when your child presses play. The visit counter in the footer is just a number. It uses no cookies and collects nothing about who visited.
         </p>
         <h2>Coaches: add your own puzzles</h2>

@@ -5,7 +5,7 @@ import { useProgress } from '../lib/ProgressContext';
 import { AdSlot } from './AdSlot';
 
 export function Layout() {
-  const { progress, toast, dismissToast } = useProgress();
+  const { progress, toast, dismissToast, cloudEnabled, user, authReady, isAdmin, signIn } = useProgress();
   const loc = useLocation();
   const [visits, setVisits] = useState<number>();
   useEffect(() => { fetchVisits().then(setVisits); }, []);
@@ -30,11 +30,18 @@ export function Layout() {
           <NavLink to="/mock">📝 Mock Test</NavLink>
           <NavLink to="/print">🖨️ Print</NavLink>
           <NavLink to="/reference">📋 Reference</NavLink>
+          {isAdmin && <NavLink to="/admin">📊 Admin</NavLink>}
           <NavLink to="/progress" className="me">
             <span>🏅 {progress.badges.length}</span>
             <span>🔥 {progress.streak.count}</span>
             <span>⭐ {progress.points}</span>
+            {user && (user.photo ? <img className="avatar" src={user.photo} alt="" referrerPolicy="no-referrer" /> : <span className="avatar">{user.name[0]}</span>)}
           </NavLink>
+          {cloudEnabled && authReady && !user && (
+            <button className="btn small login-btn" onClick={signIn} title="Optional: keep your progress safe and use it on any device">
+              💾 Log in to save your progress
+            </button>
+          )}
         </nav>
       </header>
       <main>
@@ -46,7 +53,9 @@ export function Layout() {
           Made for curious kids practicing for Science Olympiad <b>Codebusters</b>. Free forever.
           <br />
           <span className="muted small">
-            No sign-up. Progress is saved only in this browser. We don’t collect personal information. ·{' '}
+            {cloudEnabled
+              ? <>No sign-up needed. Progress is saved in this browser, and you can log in with Google (optional) to keep it safe on any device. ·{' '}</>
+              : <>No sign-up. Progress is saved only in this browser. We don’t collect personal information. ·{' '}</>}
             <NavLink to="/about">For parents & coaches</NavLink>
           </span>
           {visits !== undefined && (

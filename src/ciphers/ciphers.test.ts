@@ -112,3 +112,22 @@ describe('quiz questions', () => {
     if (q.kind === 'blank') expect(isCorrect(q, { cells: { answer: typed } })).toBe(true);
   });
 });
+
+import { mergeProgress } from '../lib/mergeProgress';
+import { emptyProgress } from '../lib/progress';
+
+describe('mergeProgress (login on a new device)', () => {
+  it('keeps the best of both sides and loses nothing', () => {
+    const a = { ...emptyProgress(), solved: { 'atbash:easy': 3 }, points: 120, badges: ['first'], solvedIds: ['x'], streak: { lastDay: '2026-11-28', count: 2, best: 2 }, mockTests: [{ date: '1', score: 1, max: 2, bonus: 0 }] };
+    const b = { ...emptyProgress(), solved: { 'atbash:easy': 1, 'caesar:easy': 2 }, points: 300, badges: ['ten'], solvedIds: ['y'], bestBonus: 50, streak: { lastDay: '2026-11-20', count: 5, best: 9 }, unlockAll: true, mockTests: [{ date: '2', score: 5, max: 9, bonus: 3 }] };
+    const m = mergeProgress(a, b);
+    expect(m.solved).toEqual({ 'atbash:easy': 3, 'caesar:easy': 2 });
+    expect(m.points).toBe(300);
+    expect(m.badges.sort()).toEqual(['first', 'ten']);
+    expect(m.solvedIds.sort()).toEqual(['x', 'y']);
+    expect(m.bestBonus).toBe(50);
+    expect(m.streak).toEqual({ lastDay: '2026-11-28', count: 2, best: 9 });
+    expect(m.unlockAll).toBe(true);
+    expect(m.mockTests).toHaveLength(2);
+  });
+});

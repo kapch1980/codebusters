@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { ProgressProvider } from './lib/ProgressContext';
@@ -10,6 +11,8 @@ import { PrintPage } from './pages/PrintPage';
 import { QuizPage } from './pages/QuizPage';
 import { ProgressPage } from './pages/ProgressPage';
 import { ReferencePage } from './pages/ReferencePage';
+
+const AdminPage = lazy(() => import('./pages/AdminPage'));
 
 export function App() {
   return (
@@ -26,6 +29,7 @@ export function App() {
             <Route path="reference" element={<ReferencePage />} />
             <Route path="progress" element={<ProgressPage />} />
             <Route path="about" element={<AboutPage />} />
+            <Route path="admin" element={<Suspense fallback={<p className="page muted">Loading dashboard…</p>}><AdminPage /></Suspense>} />
             <Route path="*" element={<Home />} />
           </Route>
         </Routes>

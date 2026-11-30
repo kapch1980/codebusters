@@ -9,7 +9,7 @@ const ROUND = 5;
 
 /** A round of 5 quick multiple-choice / fill-in-the-blank questions. */
 export function QuizRound({ ciphers }: { ciphers: CipherId[] }) {
-  const { recordSolve } = useProgress();
+  const { recordSolve, recordGiveUp } = useProgress();
   const [seed, setSeed] = useState(randomSeed);
   const [i, setI] = useState(0);
   const [results, setResults] = useState<boolean[]>([]);
@@ -45,6 +45,7 @@ export function QuizRound({ ciphers }: { ciphers: CipherId[] }) {
         key={q.id}
         problem={q}
         onSolved={(stars) => { recordSolve(q, stars); setResults((r) => { const n = [...r]; n[i] = stars === 3; return n; }); }}
+        onGaveUp={() => recordGiveUp(q)}
         onNext={() => { if (results[i] === undefined) setResults((r) => { const n = [...r]; n[i] = false; return n; }); setI((x) => Math.min(x + 1, questions.length)); if (i + 1 >= questions.length) setResults((r) => { const n = [...r]; while (n.length < questions.length) n.push(false); return n; }); }}
       />
     </div>

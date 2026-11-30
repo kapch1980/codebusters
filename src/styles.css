@@ -421,3 +421,33 @@ select { font: inherit; padding: 0.45rem 0.6rem; border-radius: 10px; border: 2p
 .pp-choices { list-style: upper-alpha; margin: 0.4rem 0; }
 .pp-blank { margin: 0.6rem 0; }
 .visits { display: inline-block; margin-top: 0.4rem; font-size: 0.85rem; background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 0.15rem 0.8rem; }
+.login-btn { white-space: nowrap; }
+.avatar { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: inline-grid; place-items: center; background: var(--brand); color: #fff; font-weight: 700; font-size: 0.8rem; object-fit: cover; }
+.avatar.big { width: 3rem; height: 3rem; font-size: 1.3rem; flex-shrink: 0; }
+.account { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.account > div { flex: 1; min-width: 200px; }
+.account-icon { font-size: 2.2rem; }
+
+/* ── admin ── */
+.admin-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
+.filters { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+.admin .stats { margin-bottom: 0.8rem; }
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; margin: 0.6rem 0; }
+.chart-grid h3 { margin-top: 0; }
+.barchart { position: relative; }
+.barchart svg { width: 100%; height: auto; display: block; }
+.barchart .grid { stroke: var(--line); stroke-width: 1; }
+.barchart .axis { fill: var(--muted); font-size: 11px; font-family: 'Fredoka', sans-serif; }
+.barchart .bar { fill: var(--brand); }
+.barchart .bar.hl { fill: var(--brand2); }
+.barchart .tip { position: absolute; top: 0; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 0.3rem 0.6rem; border-radius: 10px; font-size: 0.8rem; pointer-events: none; white-space: nowrap; }
+.barchart .tip .muted { color: inherit; opacity: 0.7; }
+.callout { margin-bottom: 1rem; border-left: 6px solid var(--warn); }
+.table-tools { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.search { max-width: 280px; margin: 0; }
+.admin-table td, .admin-table th { text-transform: none; vertical-align: middle; }
+.user-cell { display: flex; gap: 0.6rem; align-items: center; }
+.row-actions { white-space: nowrap; }
+.rate { display: flex; align-items: center; gap: 0.4rem; min-width: 140px; }
+.rate-bar { display: inline-block; height: 10px; max-width: 100px; border-radius: 0 4px 4px 0; background: var(--bad); }
+.pill.lvl-quiz { background: #e5dbff; color: #5b3df5; }

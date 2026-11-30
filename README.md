@@ -13,7 +13,9 @@ A free, fun, self-paced trainer for the Science Olympiad **Codebusters** event (
 - **Mock Test:** a mini version (10 questions, 20 minutes) or a full one (20 questions, 40 minutes, 6 of them multiple choice or fill in the blank), scored like the event
 - **Print / PDF:** worksheets for any cipher, level and count, with an answer key, plus a printable reference sheet
 - **Rewards:** points, stars, a daily streak, badges and confetti 🎉
-- **Privacy-first:** no login, progress saved only in the browser, and YouTube loads in privacy-enhanced mode only after a click
+- **Optional Google login:** “💾 Log in to save your progress” backs progress up and syncs it across devices. Playing never requires it
+- **Admin dashboard** (`/#/admin`): usage charts, cipher difficulty stats, a user list (reset, delete, CSV) and Challenge Set health checks
+- **Privacy-first:** no login required, anonymous usage counts only, and YouTube loads in privacy-enhanced mode only after a click
 
 ## 🔓 Unlock all levels (URL flag)
 Levels unlock as kids progress, 3 solves per level. To skip ahead, **add `?unlock=all` to any link**:
@@ -57,6 +59,11 @@ Set `ADS.enabled` in `src/config.ts` and add the AdSense script to `index.html`.
 ads must be **child-directed / non-personalized** under COPPA. The ad slot already requests non-personalized ads.
 You will also need a privacy policy page before enabling ads.
 
-## Adding login later
-All saving goes through the `ProgressStore` interface in `src/lib/progress.ts`. Add a cloud-backed store
-(for example Firebase or Supabase with parent sign-in) and swap `activeStore`. Nothing else needs to change.
+## 💾 Login + 📊 admin dashboard (Firebase)
+Off until configured. Follow **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)** (about 10 minutes): create a Firebase project, paste its web config
+into `src/config.ts`, enable Google sign-in, publish `firestore.rules`, and add admin emails as documents in the `admins` collection
+(they're kept out of this public repo on purpose).
+
+- Logging in merges progress made while logged out into the account, and never mixes two accounts on a shared computer.
+- The dashboard shows sessions and solves per day, give-up rates per cipher and level, the user list, and which sheet rows failed to load.
+- Local testing without a project: `npm run emulators` + `npm run dev:emu` (see the setup doc).

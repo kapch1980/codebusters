@@ -5,6 +5,7 @@ import { cellToReveal, emptyAnswer, fullAnswer, isComplete, isCorrect, wrongCell
 import { celebrate } from '../lib/celebrate';
 import { cipherInfo } from '../data/catalog';
 import { Solver } from './Solver';
+import { useProgress } from '../lib/ProgressContext';
 
 const PRAISE = ['Brilliant!', 'Code cracked!', 'Awesome work, agent!', 'You did it!', 'Super sleuth!', 'Nailed it!'];
 
@@ -13,6 +14,7 @@ export const starsFor = (reveals: number, wrongChecks: number) => Math.max(1, 3 
 interface Props {
   problem: Problem;
   onSolved?: (stars: number, seconds: number) => void;
+  onGaveUp?: () => void;
   onNext?: () => void;
   printHref?: string;
   /** Drill mode: no reveals, no hints. */
@@ -20,7 +22,8 @@ interface Props {
   startedAt?: number;
 }
 
-export function ProblemCard({ problem, onSolved, onNext, printHref, noHelp, startedAt }: Props) {
+export function ProblemCard({ problem, onSolved, onGaveUp, onNext, printHref, noHelp, startedAt }: Props) {
+  const { cloudEnabled, user, signIn } = useProgress();
   const [answer, setAnswer] = useState<Answer>(emptyAnswer);
   const [wrong, setWrong] = useState<Set<string>>();
   const [reveals, setReveals] = useState(0);
@@ -98,6 +101,7 @@ export function ProblemCard({ problem, onSolved, onNext, printHref, noHelp, star
   const giveUp = () => {
     setAnswer(fullAnswer(problem));
     setStatus('gaveup');
+    onGaveUp?.();
     setWrong(undefined);
     setMessage('Here’s the answer. Study it, then try a new one. You’ve got this!');
   };
@@ -133,6 +137,11 @@ export function ProblemCard({ problem, onSolved, onNext, printHref, noHelp, star
         <div className="win">
           <div className="win-stars">{'★'.repeat(stars)}<span className="dim">{'★'.repeat(3 - stars)}</span></div>
           {!quiz && <p className="answer-line">“{problem.plainText}”</p>}
+          {cloudEnabled && !user && (
+            <p className="small muted no-print">
+              <button className="linkish" onClick={signIn}>💾 Log in to save your progress</button> (optional)
+            </p>
+          )}
         </div>
       )}
       {status === 'gaveup' && problem.kind !== 'cryptarithm' && <p className="answer-line">{quiz ? 'Answer: ' : ''}“{problem.plainText}”</p>}

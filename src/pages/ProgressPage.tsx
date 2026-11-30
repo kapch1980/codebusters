@@ -8,13 +8,37 @@ import { useProgress } from '../lib/ProgressContext';
 import { mmss } from '../lib/useTimer';
 
 export function ProgressPage() {
-  const { progress, update } = useProgress();
+  const { progress, update, cloudEnabled, user, signIn, signOut, syncState } = useProgress();
   const [confirmReset, setConfirmReset] = useState(false);
   const total = Object.values(progress.solved).reduce((a, b) => a + b, 0);
 
   return (
     <div className="page">
       <h1>🏅 My progress</h1>
+      {cloudEnabled && (
+        <div className="card account">
+          {user ? (
+            <>
+              {user.photo ? <img className="avatar big" src={user.photo} alt="" referrerPolicy="no-referrer" /> : <span className="avatar big">{user.name[0]}</span>}
+              <div>
+                <b>{user.name}</b>
+                <div className="small muted">{user.email}</div>
+                <div className="small">{{ idle: '', saving: '☁️ Saving…', saved: '✅ Progress saved to your account', error: '⚠️ Couldn’t save right now. We’ll keep trying, and it’s safe on this device.' }[syncState]}</div>
+              </div>
+              <button className="btn small ghost" onClick={signOut}>Log out</button>
+            </>
+          ) : (
+            <>
+              <span className="account-icon">💾</span>
+              <div>
+                <b>Log in to save your progress</b>
+                <div className="small muted">Optional. Keep your stars and badges safe and pick up on any device. Ask a parent to help you log in with Google.</div>
+              </div>
+              <button className="btn primary" onClick={signIn}>Log in with Google</button>
+            </>
+          )}
+        </div>
+      )}
       <div className="stats">
         <div className="stat"><b>⭐ {progress.points}</b><small>points</small></div>
         <div className="stat"><b>🧩 {total}</b><small>puzzles solved</small></div>
@@ -85,7 +109,9 @@ export function ProgressPage() {
             <button className="btn small ghost" onClick={() => setConfirmReset(true)}>Reset progress…</button>
           )}
         </div>
-        <p className="small muted">Progress is saved in this browser only. Clearing browser data or switching devices starts fresh.</p>
+        <p className="small muted">
+          {user ? 'Progress is saved in this browser and in your account.' : 'Progress is saved in this browser only. Clearing browser data or switching devices starts fresh' + (cloudEnabled ? ', unless you log in.' : '.')}
+        </p>
       </div>
     </div>
   );

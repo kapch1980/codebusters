@@ -54,3 +54,21 @@ export const VISIT_COUNTER = {
  *   https://kapch1980.github.io/codebusters/#/learn/porta?unlock=all
  */
 export const UNLOCK_PARAM = 'unlock';
+
+/**
+ * Optional Google login ("Log in to save your progress") + admin dashboard, powered by Firebase.
+ * Leave apiKey empty and the site works exactly as before, with no login button and progress on the device only.
+ * Setup steps: docs/FIREBASE_SETUP.md. (Firebase web config is meant to be public; security comes from firestore.rules.)
+ * Admins are NOT listed here (this repo is public). Add them in Firestore: collection `admins`, document ID = their Gmail.
+ */
+export const FIREBASE_CONFIG = {
+  apiKey: '',
+  authDomain: '',
+  projectId: '',
+  appId: '',
+};
+
+/** `npm run dev:emu` sets this to use the local Firebase emulators (no real project needed). */
+export const USE_FIREBASE_EMULATOR = import.meta.env.VITE_FIREBASE_EMULATOR === '1';
+
+export const CLOUD_ENABLED = USE_FIREBASE_EMULATOR || !!FIREBASE_CONFIG.apiKey;
