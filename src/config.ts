@@ -62,10 +62,10 @@ export const UNLOCK_PARAM = 'unlock';
  * Admins are NOT listed here (this repo is public). Add them in Firestore: collection `admins`, document ID = their Gmail.
  */
 export const FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  appId: '',
+  apiKey: 'AIzaSyCQY0PXuok6gkFjYSva9jxB6BUBLnk1eIk',
+  authDomain: 'codebusters-academy-7f086.firebaseapp.com',
+  projectId: 'codebusters-academy-7f086',
+  appId: '1:833396941111:web:758fb3565e29b027f1bab2',
 };
 
 /** `npm run dev:emu` sets this to use the local Firebase emulators (no real project needed). */
