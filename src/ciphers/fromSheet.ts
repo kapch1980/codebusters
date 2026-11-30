@@ -1,7 +1,7 @@
 import { makeRng } from '../lib/rng';
 import { lettersOnly } from '../lib/text';
 import { HALF_A, HALF_B, baconEncode, normalizeBacon } from './baconian';
-import { formatEquation, parseEquation, solveCryptarithm } from './cryptarithm';
+import { cryptarithmHint, formatEquation, parseEquation, solveCryptarithm } from './cryptarithm';
 import { POINTS, derangement } from './generate';
 import { porta } from './porta';
 import { atbash, caesarEncode, substitute } from './simple';
@@ -120,6 +120,7 @@ export function problemFromRow(cipher: CipherId, row: Record<string, string>, i:
         ...base,
         kind: 'cryptarithm',
         prompt: 'Each letter is a different digit. Make the math work!',
+        hint: base.hint ?? cryptarithmHint(eq),
         cipherText: formatEquation(eq),
         plainText: Object.entries(sol).sort().map(([k, v]) => `${k}=${v}`).join(' '),
         equation: eq,

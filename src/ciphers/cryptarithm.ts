@@ -95,3 +95,11 @@ export function parseEquation(s: string): Equation | undefined {
 }
 
 export const formatEquation = (eq: Equation) => `${eq.operands.join(` ${eq.op} `)} = ${eq.result}`;
+
+/** A true, kid-friendly first step. Subtraction is flipped into addition, which most kids find easier. */
+export function cryptarithmHint(eq: Equation): string {
+  const [a, b] = eq.operands;
+  if (eq.op === '-')
+    return `Flip it around: ${a} - ${b} = ${eq.result} is the same as ${eq.result} + ${b} = ${a}. Solve that addition instead, starting from the leftmost column.`;
+  return 'Start with the leftmost column: if the answer is longer than the numbers being added, its first letter must be 1. Then look for a column like A + A = A.';
+}

@@ -2,7 +2,7 @@ import { QUOTES, WORDS, quotesByLength, topicOf } from '../data/quotes';
 import { makeRng, pick, randInt, shuffle, type Rng } from '../lib/rng';
 import { ALPHABET, frequencies, lettersOnly } from '../lib/text';
 import { HALF_A, HALF_B, baconEncode, normalizeBacon } from './baconian';
-import { formatEquation, solveCryptarithm } from './cryptarithm';
+import { cryptarithmHint, formatEquation, solveCryptarithm } from './cryptarithm';
 import { porta } from './porta';
 import { atbash, caesarEncode, substitute } from './simple';
 import type { CipherId, Equation, Level, Problem } from './types';
@@ -194,13 +194,16 @@ function generateCryptarithm(level: Level, seed: number, rng: Rng): Problem {
   // Like the real test: NO digits are given away, so only keep puzzles with exactly one answer.
   // (~1% of random puzzles qualify; the solver checks thousands per second.)
   const digitsFor = { easy: 2, medium: 3, hard: 4 }[level];
+  // Decide up front, so retries don't quietly favour the (more common) unique additions.
+  // Medium and hard mix in take-away puzzles (2-digit ones never have exactly one answer, so easy stays +).
+  const wantSubtract = level !== 'easy' && rng() < 0.4;
   for (let attempt = 0; attempt < 30000; attempt++) {
+    const subtract = wantSubtract && attempt < 20000; // fall back to addition if no unique one turns up
     const lo = 10 ** (digitsFor - 1);
     const hi = 10 ** digitsFor - 1;
     let a = randInt(rng, lo, hi);
     // Like the 2027 sample (FLY + FLY = BUZ), sometimes add a word to itself.
-    let b = level !== 'hard' && rng() < 0.4 ? a : randInt(rng, lo, hi);
-    const subtract = level === 'hard' && rng() < 0.35;
+    let b = !subtract && level !== 'hard' && rng() < 0.4 ? a : randInt(rng, lo, hi);
     if (subtract && b > a) [a, b] = [b, a];
     const c = subtract ? a - b : a + b;
     if (subtract && c < lo) continue; // keep result the same width so it looks tidy
@@ -220,7 +223,7 @@ function generateCryptarithm(level: Level, seed: number, rng: Rng): Problem {
       equation: eq,
       solution,
       givenDigits: {},
-      hint: 'Start with the leftmost column: if the answer is longer than the numbers being added, its first letter must be 1. Then look for a column like A + A = A.',
+      hint: cryptarithmHint(eq),
     };
   }
   throw new Error('Could not build cryptarithm');

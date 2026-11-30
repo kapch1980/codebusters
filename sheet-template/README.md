@@ -1,6 +1,6 @@
 # Challenge Sets: Google Sheet template
 
-Each CSV here (30 puzzles each, 180 total) becomes **one tab** in your Google Sheet. The tab names must match the file names:
+Each CSV here (30 puzzles each, 45 for Cryptarithm: 195 total) becomes **one tab** in your Google Sheet. The tab names must match the file names:
 `Atbash`, `Caesar`, `Baconian`, `Porta`, `Aristocrat`, `Cryptarithm`.
 
 | Column | What to put |

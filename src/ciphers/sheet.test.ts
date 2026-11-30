@@ -53,6 +53,7 @@ function checkCryptarithm(p: Problem) {
   for (const w of words) if (w.length > 1) expect(sol[w[0]]).not.toBe(0); // no leading zeros
   expect(new Set(Object.values(sol)).size).toBe(Object.keys(sol).length); // different letters, different digits
   const [a, b] = eq.operands.map(num);
+  if (eq.op === '-') expect(a - b).toBeGreaterThan(0); // no negative answers
   expect(eq.op === '+' ? a + b : a - b).toBe(num(eq.result));
 }
 
@@ -61,10 +62,13 @@ for (const [cipher, csv] of TABS) {
     const rows = parseCsv(csv);
     const probs = rowsToProblems(cipher, csv);
 
-    it('loads every row, 30 puzzles, 10 per level', () => {
+    const perLevel = cipher === 'cryptarithm' ? 15 : 10; // cryptarithm: 10 addition + 5 subtraction per level
+    it(`loads every row, ${perLevel} per level`, () => {
       expect(probs).toHaveLength(rows.length);
-      expect(probs).toHaveLength(30);
-      for (const lvl of ['easy', 'medium', 'hard']) expect(probs.filter((p) => p.level === lvl)).toHaveLength(10);
+      expect(probs).toHaveLength(perLevel * 3);
+      for (const lvl of ['easy', 'medium', 'hard']) expect(probs.filter((p) => p.level === lvl)).toHaveLength(perLevel);
+      if (cipher === 'cryptarithm')
+        for (const lvl of ['easy', 'medium', 'hard']) expect(probs.filter((p) => p.level === lvl && p.equation!.op === '-').length).toBeGreaterThanOrEqual(5);
     });
 
     it('has no duplicate puzzles', () => {
@@ -118,6 +122,7 @@ for (const [cipher, csv] of TABS) {
           }
           case 'cryptarithm':
             checkCryptarithm(p);
+            if (p.equation!.op === '-') expect(p.hint).toMatch(/same as/);
             break;
         }
       });
