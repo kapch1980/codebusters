@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest';
+import { baconCode, baconDecodeGroup, BACON_LETTERS } from './baconian';
+import { checkCryptarithm, parseEquation, solveCryptarithm } from './cryptarithm';
+import { generate } from './generate';
+import { porta, portaTable } from './porta';
+import { atbash, caesarDecode, caesarEncode } from './simple';
+import { LEVELS, type CipherId } from './types';
+import { lettersOnly } from '../lib/text';
+
+describe('atbash & caesar', () => {
+  it('atbash is its own inverse', () => {
+    expect(atbash('HELLO, WORLD!')).toBe('SVOOL, DLIOW!');
+    expect(atbash(atbash('CODEBUSTERS'))).toBe('CODEBUSTERS');
+  });
+  it('caesar round-trips', () => {
+    expect(caesarEncode('XYZ', 3)).toBe('ABC');
+    expect(caesarDecode(caesarEncode('MEET AT NOON', 17), 17)).toBe('MEET AT NOON');
+  });
+});
+
+describe('baconian (24 letters)', () => {
+  it('matches the standard table', () => {
+    expect(BACON_LETTERS).toHaveLength(24);
+    expect(baconCode('A')).toBe('AAAAA');
+    expect(baconCode('B')).toBe('AAAAB');
+    expect(baconCode('C')).toBe('AAABA');
+    expect(baconCode('J')).toBe(baconCode('I'));
+    expect(baconCode('V')).toBe(baconCode('U'));
+    expect(baconCode('K')).toBe('ABAAB');
+    expect(baconCode('Z')).toBe('BABBB');
+    expect(baconDecodeGroup('BAABA')).toBe('T');
+    expect(baconDecodeGroup('BAABB')).toBe('U');
+  });
+});
+
+describe('porta', () => {
+  it('matches standard rows', () => {
+    const t = portaTable();
+    expect(t[0]).toEqual({ keys: 'AB', row: 'NOPQRSTUVWXYZ' });
+    expect(t[1]).toEqual({ keys: 'CD', row: 'ZNOPQRSTUVWXY' });
+    expect(t[12]).toEqual({ keys: 'YZ', row: 'OPQRSTUVWXYZN' });
+  });
+  it('is reciprocal', () => {
+    const c = porta('DEFEND THE EAST WALL', 'FORTIFY');
+    expect(porta(c, 'FORTIFY')).toBe('DEFEND THE EAST WALL');
+    expect(lettersOnly(c)).not.toContain('D'.repeat(3));
+  });
+});
+
+describe('cryptarithm', () => {
+  it('solves SEND + MORE = MONEY uniquely', () => {
+    const eq = parseEquation('SEND + MORE = MONEY')!;
+    const sols = solveCryptarithm(eq);
+    expect(sols).toHaveLength(1);
+    expect(sols[0]).toMatchObject({ S: 9, E: 5, N: 6, D: 7, M: 1, O: 0, R: 8, Y: 2 });
+    expect(checkCryptarithm(eq, sols[0])).toBe(true);
+    expect(checkCryptarithm(eq, { ...sols[0], Y: 3 })).toBe(false);
+  });
+  it('handles subtraction', () => {
+    const eq = parseEquation('MONEY - MORE = SEND')!;
+    expect(solveCryptarithm(eq)).toHaveLength(1);
+  });
+});
+
+describe('generators', () => {
+  const ciphers: CipherId[] = ['atbash', 'caesar', 'baconian', 'porta', 'cryptarithm', 'aristocrat'];
+  for (const c of ciphers)
+    for (const l of LEVELS)
+      it(`${c}/${l} builds valid, reproducible problems`, () => {
+        for (let seed = 1; seed <= 25; seed++) {
+          const p = generate(c, l, seed);
+          expect(generate(c, l, seed)).toEqual(p);
+          if (p.kind === 'cryptarithm') {
+            expect(checkCryptarithm(p.equation!, p.solution!)).toBe(true);
+            expect(solveCryptarithm(p.equation!, p.givenDigits, 2)).toHaveLength(1);
+          } else {
+            expect(p.plainText.length).toBeGreaterThan(0);
+          }
+          if (c === 'aristocrat') {
+            const ct = lettersOnly(p.cipherText), pt = lettersOnly(p.plainText);
+            for (let i = 0; i < ct.length; i++) expect(ct[i]).not.toBe(pt[i]);
+          }
+        }
+      });
+});

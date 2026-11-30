@@ -1,0 +1,33 @@
+import { Link } from 'react-router-dom';
+
+export function AboutPage() {
+  return (
+    <div className="page narrow">
+      <h1>👪 For parents & coaches</h1>
+      <div className="card">
+        <h2>What is this?</h2>
+        <p>
+          A free, self-paced trainer for the Science Olympiad <b>Codebusters</b> event (2027 rules), made for kids around 10–12.
+          It covers the six cipher types on the test, in order from easiest to hardest: Atbash, Caesar, Baconian, Porta, Cryptarithm and Aristocrat.
+        </p>
+        <h2>How kids should use it</h2>
+        <ol className="steps">
+          <li>Follow the mission path on the home page.</li>
+          <li>For each cipher: read the lesson, watch a video, then practice Easy → Medium → Hard. The next level unlocks after 3 solves.</li>
+          <li>Try the <Link to="/drill">Timed Aristocrat</Link> for speed, then a <Link to="/mock">Mock Test</Link>.</li>
+          <li>Print <Link to="/print">worksheets</Link> for offline practice or partner work (Codebusters is a 2-person event!).</li>
+        </ol>
+        <h2>Privacy</h2>
+        <p>
+          No accounts, no sign-up, and no personal information collected. Progress is stored only in this browser (localStorage).
+          Videos use YouTube’s privacy-enhanced mode and only load when your child presses play.
+        </p>
+        <h2>Coaches: add your own puzzles</h2>
+        <p>
+          The “Challenge Sets” tab can read from a Google Sheet with one tab per cipher. You just type the plain message, and the site encrypts it.
+          See <code>sheet-template/README.md</code> in the project for the column format.
+        </p>
+      </div>
+    </div>
+  );
+}

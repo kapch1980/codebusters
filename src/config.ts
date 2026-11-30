@@ -1,0 +1,37 @@
+/**
+ * ─── SITE SETTINGS ───────────────────────────────────────────────────────────
+ * Everything a parent/coach is likely to change lives here.
+ */
+
+/**
+ * Google Sheet with hand-picked "Challenge Sets".
+ * 1. Make a Google Sheet with one tab per cipher (tab names below). Import the CSVs from /sheet-template.
+ * 2. Share → "Anyone with the link" → Viewer.
+ * 3. Paste the ID (the long part of the URL between /d/ and /edit) here.
+ * Leave empty to use the built-in sample sets bundled with the app.
+ */
+export const GOOGLE_SHEET_ID = '';
+
+export const SHEET_TABS = {
+  atbash: 'Atbash',
+  caesar: 'Caesar',
+  baconian: 'Baconian',
+  porta: 'Porta',
+  cryptarithm: 'Cryptarithm',
+  aristocrat: 'Aristocrat',
+} as const;
+
+/**
+ * Google AdSense (off for now).
+ * This site is for kids under 13, so ads MUST be served as child-directed / non-personalized (COPPA).
+ * When enabling: also add the AdSense <script> to index.html and mark the site as child-directed in AdSense.
+ */
+export const ADS = {
+  enabled: false,
+  client: 'ca-pub-XXXXXXXXXXXXXXXX',
+  slots: { banner: '0000000000', sidebar: '0000000000' },
+  showPlaceholders: false, // set true to see where ads would go while designing
+};
+
+/** How many solves on a level before the next level unlocks. */
+export const SOLVES_TO_UNLOCK = 3;

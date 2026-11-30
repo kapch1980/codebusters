@@ -1,0 +1,7 @@
+level,plaintext,ciphertext,key,hint,points
+easy,,TO + GO = OUT,,,
+easy,,AB + BA = CBC,,,
+medium,,EAT + THAT = APPLE,,,
+medium,,BASE + BALL = GAMES,,,
+hard,,SEND + MORE = MONEY,,,
+hard,,CROSS + ROADS = DANGER,,,
