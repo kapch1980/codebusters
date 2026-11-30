@@ -461,3 +461,7 @@ select { font: inherit; padding: 0.45rem 0.6rem; border-radius: 10px; border: 2p
 .path-stars { font-weight: 600; color: var(--ink); }
 @media (max-width: 900px) { .path { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 480px) { .path { grid-template-columns: 1fr; } .home-head .btn { width: 100%; } }
+.ccell.given { background: var(--given); border-color: transparent; }
+.ccell.given small::before { content: '🔑'; font-size: 0.6rem; margin-right: 1px; }
+.ccell.typed small { color: var(--ink); }
+.legend-given { background: var(--given); border-radius: 6px; padding: 0 0.35rem; color: var(--brand); font-weight: 600; }

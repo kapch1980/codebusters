@@ -368,7 +368,8 @@ function CryptarithmSolver({ problem, answer, onChange, wrong, readOnly }: Solve
       <span className="cop">{op ?? ''}</span>
       {Array.from({ length: width - word.length }).map((_, i) => <span key={`p${i}`} className="ccell empty" />)}
       {word.split('').map((l, i) => (
-        <span key={i} className={`ccell ${wrong?.has(l) ? 'wrong' : ''}`}>
+        <span key={i} className={['ccell', wrong?.has(l) && 'wrong', l in given && 'given', !(l in given) && val(l) && 'typed'].filter(Boolean).join(' ')}
+          title={l in given ? `Clue: ${l} = ${given[l]}` : val(l) ? `You said ${l} = ${val(l)}` : `${l} = ?`}>
           <b>{l}</b>
           <small>{val(l) || '?'}</small>
         </span>
@@ -419,7 +420,10 @@ function CryptarithmSolver({ problem, answer, onChange, wrong, readOnly }: Solve
           </div>
         ))}
       </div>
-      <p className="small muted">Every letter is a different digit, and numbers never start with 0. The tracker shows which digits you've used.</p>
+      <p className="small muted">
+        {Object.keys(given).length > 0 && <><span className="legend-given">🔑 shaded</span> = clues we gave you. </>}
+        Every letter is a different digit, and numbers never start with 0. Type your digits in the boxes above the tracker.
+      </p>
     </div>
   );
 }

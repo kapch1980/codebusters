@@ -201,10 +201,9 @@ function generateCryptarithm(level: Level, seed: number, rng: Rng): Problem {
       given[L] = solution[L];
     }
     if (solveCryptarithm(eq, given, 2).length !== 1) continue;
-    if (level === 'easy' && Object.keys(given).length < Object.keys(solution).length - 2) {
-      const L = order.find((l) => !(l in given));
-      if (L) given[L] = solution[L]; // one freebie for beginners
-    }
+    // Keep it a puzzle: at least 2 letters (half on Easy) must be left for the kid to find.
+    const unknown = Object.keys(solution).length - Object.keys(given).length;
+    if (unknown < Math.max(2, Math.ceil(Object.keys(solution).length / 2) - (level === 'easy' ? 1 : 0))) continue;
     return {
       ...base('cryptarithm', level, seed),
       kind: 'cryptarithm',
