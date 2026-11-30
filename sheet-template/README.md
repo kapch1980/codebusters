@@ -1,6 +1,6 @@
 # Challenge Sets: Google Sheet template
 
-Each CSV here (15 puzzles each, 90 total) becomes **one tab** in your Google Sheet. The tab names must match the file names:
+Each CSV here (30 puzzles each, 180 total) becomes **one tab** in your Google Sheet. The tab names must match the file names:
 `Atbash`, `Caesar`, `Baconian`, `Porta`, `Aristocrat`, `Cryptarithm`.
 
 | Column | What to put |
@@ -8,7 +8,7 @@ Each CSV here (15 puzzles each, 90 total) becomes **one tab** in your Google She
 | `level` | `easy`, `medium` or `hard` |
 | `plaintext` | The secret message (the answer). The app encrypts it for you. |
 | `ciphertext` | Optional. Leave blank so the app encrypts it, or paste your own. |
-| `key` | **Caesar:** the shift number · **Porta:** the keyword · **Baconian:** two symbols like `●○`, or `letters` (A–M vs N–Z disguise) · **Aristocrat / Cryptarithm:** optional letters to give away, like `Q=E X=T` or `M=1` |
+| `key` | **Caesar:** the shift number · **Porta:** the keyword · **Baconian:** two symbols like `●○`, or `letters` (A–M vs N–Z disguise) · **Aristocrat:** optional letters of the answer to give away, like `E T` (or cipher=plain pairs like `Q=E` if you typed your own ciphertext) · **Cryptarithm:** optional digits to give away, like `M=1` |
 | `hint` | Optional hint text |
 | `points` | Optional. Defaults to the rules-doc value for that cipher and level. |
 

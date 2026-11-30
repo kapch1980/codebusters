@@ -469,3 +469,20 @@ select { font: inherit; padding: 0.45rem 0.6rem; border-radius: 10px; border: 2p
 .word, .pp-word { flex-wrap: wrap; }
 .learn-top { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 1rem; }
 @media (max-width: 480px) { .learn-top .btn { width: 100%; } }
+
+/* ── Report a problem ── */
+.report-row { margin-top: 0.6rem; text-align: right; }
+.report-row .linkish { font-size: 0.85rem; color: var(--muted); }
+.modal-back { position: fixed; inset: 0; z-index: 60; background: rgba(10, 8, 25, 0.55); display: grid; place-items: center; padding: 16px; }
+.modal { width: min(480px, 100%); max-height: calc(100vh - 32px); overflow: auto; text-align: left; }
+.modal h3 { margin-top: 0; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.8rem 0; font-weight: 700; }
+.field select, .field textarea { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 10px; padding: 0.5rem 0.6rem; }
+.field textarea { resize: vertical; min-height: 6rem; }
+.report-puzzle { display: block; margin-top: 0.3rem; white-space: pre-wrap; word-break: break-all; }
+.report-msg { white-space: pre-wrap; margin: 0.3rem 0; }
+.report.done { opacity: 0.6; }
+.report { margin-bottom: 0.8rem; }
+.report-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; }
+.tabs .pill { margin-left: 0.4rem; background: var(--brand); color: #fff; }
+.tabs .on .pill { background: #fff; color: var(--brand); }

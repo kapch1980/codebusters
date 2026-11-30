@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom';
 import { GOOGLE_SHEET_ID, SHEET_TABS } from '../config';
 import { CIPHERS } from '../data/catalog';
 import { cloud } from '../lib/cloud';
-import type { UserRow } from '../lib/firebase';
+import type { ReportRow, UserRow } from '../lib/firebase';
 import { useProgress } from '../lib/ProgressContext';
 import { clearSetCache, diagnoseSet, type SetReport } from '../lib/sheets';
 import { fetchVisits } from '../lib/visits';
 import { fmtDuration } from '../lib/useTimer';
 
-type Tab = 'overview' | 'ciphers' | 'users' | 'content';
+type Tab = 'overview' | 'ciphers' | 'users' | 'reports' | 'content';
 type Daily = { day: string; counts: Record<string, number> };
 const LEVELS = ['easy', 'medium', 'hard', 'quiz'] as const;
 const DAY = 86_400_000;
@@ -59,15 +59,17 @@ function Dashboard() {
   const [users, setUsers] = useState<UserRow[]>();
   const [daily, setDaily] = useState<Daily[]>();
   const [visits, setVisits] = useState<number>();
+  const [reports, setReports] = useState<ReportRow[]>();
   const [error, setError] = useState<string>();
 
   const load = useCallback(async () => {
     setError(undefined);
     try {
       const c = (await cloud())!;
-      const [u, d] = await Promise.all([c.listUsers(), c.listDaily()]);
+      const [u, d, r] = await Promise.all([c.listUsers(), c.listDaily(), c.listReports().catch(() => [])]);
       setUsers(u);
       setDaily(d);
+      setReports(r);
     } catch (e) {
       setError(`Couldn’t load data: ${(e as Error).message}. Check that firestore.rules are published.`);
     }
@@ -78,6 +80,7 @@ function Dashboard() {
   const days = useMemo(() => lastDays(range), [range]);
   const byDay = useMemo(() => new Map((daily ?? []).map((d) => [d.day, d.counts])), [daily]);
   const sum = (key: string) => days.reduce((s, d) => s + (byDay.get(d)?.[key] ?? 0), 0);
+  const openReports = (reports ?? []).filter((r) => r.status !== 'done').length;
 
   return (
     <div className="page admin">
@@ -91,9 +94,10 @@ function Dashboard() {
         </div>
       </div>
       <div className="tabs" role="tablist">
-        {(['overview', 'ciphers', 'users', 'content'] as Tab[]).map((t) => (
+        {(['overview', 'ciphers', 'users', 'reports', 'content'] as Tab[]).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-            {{ overview: '📈 Usage', ciphers: '🧩 Cipher stats', users: '👥 Users', content: '🗂️ Content' }[t]}
+            {{ overview: '📈 Usage', ciphers: '🧩 Cipher stats', users: '👥 Users', reports: '🚩 Reports', content: '🗂️ Content' }[t]}
+            {t === 'reports' && openReports > 0 && <span className="pill">{openReports}</span>}
           </button>
         ))}
       </div>
@@ -105,10 +109,73 @@ function Dashboard() {
           {tab === 'overview' && <Overview users={users} days={days} byDay={byDay} sum={sum} visits={visits} />}
           {tab === 'ciphers' && <CipherStats sum={sum} range={range} />}
           {tab === 'users' && <Users users={users} onChange={load} />}
+          {tab === 'reports' && <Reports reports={reports ?? []} onChange={load} />}
           {tab === 'content' && <Content />}
         </>
       )}
     </div>
+  );
+}
+
+/* ───────────── Reports ───────────── */
+
+const KIND_LABEL: Record<string, string> = {
+  'wrong-answer': '🤔 Answer looks wrong', typo: '✏️ Typo / confusing', bug: '🐞 Something broken', idea: '💡 Idea', other: '💬 Other',
+};
+
+function Reports({ reports, onChange }: { reports: ReportRow[]; onChange: () => void }) {
+  const [show, setShow] = useState<'open' | 'all'>('open');
+  const [busy, setBusy] = useState<string>();
+  const list = reports.filter((r) => show === 'all' || r.status !== 'done');
+  const act = async (id: string, fn: (c: NonNullable<Awaited<ReturnType<typeof cloud>>>) => Promise<void>) => {
+    setBusy(id);
+    try { await fn((await cloud())!); onChange(); } finally { setBusy(undefined); }
+  };
+  const replyLink = (r: ReportRow) =>
+    `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent('Codebusters Academy: your report')}&body=${encodeURIComponent(
+      `Hi ${r.name.split(' ')[0]},\n\nThanks for your report:\n> ${r.message}\n\n`,
+    )}`;
+
+  return (
+    <section>
+      <div className="table-tools">
+        <div className="filters" role="group" aria-label="Which reports">
+          <button className={`chip ${show === 'open' ? 'on' : ''}`} onClick={() => setShow('open')}>Open</button>
+          <button className={`chip ${show === 'all' ? 'on' : ''}`} onClick={() => setShow('all')}>All ({reports.length})</button>
+        </div>
+      </div>
+      {!list.length && <p className="muted">{show === 'open' ? 'No open reports. 🎉' : 'No reports yet.'}</p>}
+      {list.map((r) => (
+        <div key={r.id} className={`card report ${r.status}`}>
+          <div className="report-head">
+            <b>{KIND_LABEL[r.kind] ?? r.kind}</b>
+            <span className="small muted">{r.createdAt?.toLocaleString() ?? 'just now'}</span>
+          </div>
+          <p className="report-msg">{r.message}</p>
+          <p className="small muted">
+            From <b>{r.name}</b> ({r.email}) · page <code>{r.page}</code>
+            {r.cipher && <> · {r.cipher} {r.level}</>}
+          </p>
+          {r.puzzle && (
+            <details className="small">
+              <summary>Puzzle and expected answer</summary>
+              <p>Puzzle: <code className="report-puzzle">{r.puzzle}</code></p>
+              <p>Answer: <code className="report-puzzle">{r.answer}</code></p>
+              {r.problemId && <p className="muted">ID: <code>{r.problemId}</code></p>}
+            </details>
+          )}
+          <div className="actions">
+            <a className="btn small" href={replyLink(r)}>✉️ Reply by email</a>
+            {r.status !== 'done' ? (
+              <button className="btn small primary" disabled={busy === r.id} onClick={() => act(r.id, (c) => c.setReportStatus(r.id, 'done'))}>✅ Mark done</button>
+            ) : (
+              <button className="btn small" disabled={busy === r.id} onClick={() => act(r.id, (c) => c.setReportStatus(r.id, 'open'))}>↩️ Reopen</button>
+            )}
+            <button className="btn small ghost" disabled={busy === r.id} onClick={() => act(r.id, (c) => c.deleteReport(r.id))}>🗑️ Delete</button>
+          </div>
+        </div>
+      ))}
+    </section>
   );
 }
 

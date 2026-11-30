@@ -15,6 +15,15 @@ const pairs = (s: string) =>
     (s.toUpperCase().match(/[A-Z]\s*=\s*[A-Z0-9]/g) ?? []).map((m) => m.split(/\s*=\s*/) as [string, string]),
   );
 
+/** A hint that is true for this message: only point at THE or one-letter words when they are really there. */
+function aristocratHint(plain: string) {
+  const words = plain.split(/\s+/);
+  const tips = [];
+  if (words.some((w) => w.length === 1)) tips.push('one-letter words (A or I)');
+  if (words.includes('THE')) tips.push('THE');
+  return tips.length ? `Look for ${tips.join(' and ')}.` : 'Count the letters: E, T, A and O are the most common ones in English.';
+}
+
 /** Turn one sheet row into a Problem. Returns undefined (skips) for rows that don't make sense. */
 export function problemFromRow(cipher: CipherId, row: Record<string, string>, i: number): Problem | undefined {
   const level = (['easy', 'medium', 'hard'].includes(row.level?.toLowerCase()) ? row.level.toLowerCase() : 'medium') as Level;
@@ -45,7 +54,7 @@ export function problemFromRow(cipher: CipherId, row: Record<string, string>, i:
         prompt: showShift ? `Shift back ${shift} to decode.` : 'Find the secret shift and decode!',
         cipherText: ct || caesarEncode(plain, shift),
         plainText: plain,
-        hint: base.hint ?? (showShift ? `Shift = ${shift}` : 'Try THE for a 3-letter word.'),
+        hint: base.hint ?? (showShift ? `Shift = ${shift}` : /\bTHE\b/.test(plain) ? 'Try THE for a 3-letter word.' : 'The most common letter is probably E.'),
         hintAlwaysShown: showShift,
       };
     }
@@ -84,16 +93,21 @@ export function problemFromRow(cipher: CipherId, row: Record<string, string>, i:
       return { ...base, kind: 'perLetter', prompt: `Keyword: ${kw}`, cipherText: ct || porta(plain, kw), plainText: plain, keyword: kw };
     }
     case 'aristocrat': {
-      const map = derangement(makeRng(hash(plain)));
-      const given = pairs(key);
+      const cipherText = ct || substitute(plain, derangement(makeRng(hash(plain))));
+      // key: "Q=E X=T" gives away cipher→plain pairs; plain letters alone ("E T") reveal those letters.
+      const given: Record<string, string> = pairs(key);
+      if (!/=/.test(key)) {
+        const toCipher = Object.fromEntries([...plain].map((p, j) => [p, cipherText[j]]));
+        for (const p of lettersOnly(key)) if (toCipher[p]) given[toCipher[p]] = p;
+      }
       return {
         ...base,
         kind: 'substitution',
         prompt: 'Every letter is swapped for a different letter.',
-        cipherText: ct || substitute(plain, map),
+        cipherText,
         plainText: plain,
         given: Object.keys(given).length ? given : undefined,
-        hint: base.hint ?? 'Look for one-letter words (A or I) and THE.',
+        hint: base.hint ?? aristocratHint(plain),
       };
     }
     case 'cryptarithm': {

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { fetchVisits } from '../lib/visits';
 import { useProgress } from '../lib/ProgressContext';
 import { AdSlot } from './AdSlot';
+import { ReportButton } from './ReportButton';
 
 export function Layout() {
   const { progress, toast, dismissToast, cloudEnabled, user, authReady, isAdmin, signIn } = useProgress();
@@ -57,6 +58,7 @@ export function Layout() {
               ? <>No sign-up needed. Progress is saved in this browser, and you can log in with Google (optional) to keep it safe on any device. ·{' '}</>
               : <>No sign-up. Progress is saved only in this browser. We don’t collect personal information. ·{' '}</>}
             <NavLink to="/about">For parents & coaches</NavLink>
+            {cloudEnabled && <> · <ReportButton className="linkish" /></>}
           </span>
           {visits !== undefined && (
             <>

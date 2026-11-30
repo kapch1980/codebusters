@@ -5,6 +5,7 @@ import type { Problem } from '../ciphers/types';
 import { cellToReveal, emptyAnswer, fullAnswer, isComplete, isCorrect, wrongCells, type Answer } from '../lib/answers';
 import { celebrate } from '../lib/celebrate';
 import { cipherInfo } from '../data/catalog';
+import { ReportButton } from './ReportButton';
 import { Solver } from './Solver';
 import { useProgress } from '../lib/ProgressContext';
 
@@ -185,6 +186,7 @@ export function ProblemCard({ problem, onSolved, onGaveUp, onAbandon, onNext, pr
         )}
         {printHref && <Link className="btn ghost" to={printHref}>🖨️ Print</Link>}
       </div>
+      <div className="report-row no-print"><ReportButton problem={problem} className="linkish small muted" /></div>
     </div>
   );
 }

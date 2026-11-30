@@ -37,6 +37,24 @@ service cloud.firestore {
       allow delete: if (signedIn() && request.auth.uid == uid) || isAdmin();
     }
 
+    // "Report a problem": any logged-in user can file one (as themselves); only admins read, close or delete.
+    match /reports/{id} {
+      function okStr(f, n) { return !(f in request.resource.data) || (request.resource.data[f] is string && request.resource.data[f].size() <= n); }
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'kind', 'message', 'page', 'problemId', 'cipher', 'level', 'puzzle', 'answer', 'status', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == myEmail()
+        && request.resource.data.kind in ['wrong-answer', 'typo', 'bug', 'idea', 'other']
+        && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 1000
+        && okStr('name', 100) && okStr('page', 200) && okStr('problemId', 100) && okStr('cipher', 20) && okStr('level', 10)
+        && okStr('puzzle', 500) && okStr('answer', 500)
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['open', 'done'];
+    }
+
     // Anonymous daily counters (no personal data). Anyone may bump known counters; only admins read.
     match /daily/{day} {
       function okKeys() {

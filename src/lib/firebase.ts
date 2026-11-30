@@ -4,6 +4,7 @@
  *   users/{uid}    profile + progress + denormalized totals (for the admin dashboard)
  *   daily/{date}   anonymous counters only (sessions, solves, stars, give-ups per cipher/level). No personal data.
  *   admins/{email} presence = admin. Created by hand in the Firebase console.
+ *   reports/{id}   "Report a problem" messages from logged-in users. Only admins can read them.
  */
 import { initializeApp, type FirebaseApp } from 'firebase/app';
 import {
@@ -11,7 +12,7 @@ import {
   type Auth, type User,
 } from 'firebase/auth';
 import {
-  collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, increment, initializeFirestore, serverTimestamp, setDoc,
+  addDoc, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, increment, initializeFirestore, serverTimestamp, setDoc, updateDoc,
   type Firestore,
 } from 'firebase/firestore';
 import { FIREBASE_CONFIG, USE_FIREBASE_EMULATOR } from '../config';
@@ -134,3 +135,60 @@ export async function resetUser(uid: string) {
 }
 
 export const deleteUser = (uid: string) => { init(); return deleteDoc(doc(db, 'users', uid)); };
+
+/* ── "Report a problem" ── */
+
+export interface ReportInput {
+  kind: string; // wrong-answer | typo | bug | idea | other
+  message: string;
+  page: string;
+  problemId?: string;
+  cipher?: string;
+  level?: string;
+  puzzle?: string; // what was on screen
+  answer?: string; // the expected answer, so admins can check it quickly
+}
+
+export interface ReportRow extends ReportInput {
+  id: string;
+  uid: string;
+  name: string;
+  email: string;
+  status: 'open' | 'done';
+  createdAt?: Date;
+}
+
+const clip = (s: string | undefined, n: number) => (s ? s.slice(0, n) : undefined);
+
+export async function submitReport(user: CloudUser, r: ReportInput) {
+  init();
+  await addDoc(collection(db, 'reports'), {
+    uid: user.uid,
+    name: clip(user.name, 100),
+    email: user.email,
+    kind: r.kind,
+    message: clip(r.message.trim(), 1000),
+    page: clip(r.page, 200),
+    problemId: clip(r.problemId, 100),
+    cipher: clip(r.cipher, 20),
+    level: clip(r.level, 10),
+    puzzle: clip(r.puzzle, 500),
+    answer: clip(r.answer, 500),
+    status: 'open',
+    createdAt: serverTimestamp(),
+  });
+}
+
+export async function listReports(): Promise<ReportRow[]> {
+  init();
+  const snap = await getDocs(collection(db, 'reports'));
+  return snap.docs
+    .map((d) => {
+      const x = d.data();
+      return { ...(x as Omit<ReportRow, 'id' | 'createdAt'>), id: d.id, createdAt: x.createdAt?.toDate?.() };
+    })
+    .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
+}
+
+export const setReportStatus = (id: string, status: 'open' | 'done') => { init(); return updateDoc(doc(db, 'reports', id), { status }); };
+export const deleteReport = (id: string) => { init(); return deleteDoc(doc(db, 'reports', id)); };
