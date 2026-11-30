@@ -61,6 +61,10 @@ export function CipherPage() {
 function Learn({ info, onPractice }: { info: CipherInfo; onPractice: () => void }) {
   return (
     <div className="learn">
+      <div className="learn-top">
+        <span className="muted">Read the lesson and watch a video below, or jump straight in.</span>
+        <button className="btn primary big" onClick={onPractice}>I’m ready, let’s practice! 🧩</button>
+      </div>
       <div className="learn-grid">
         <div className="card">
           <h2>What is it?</h2>

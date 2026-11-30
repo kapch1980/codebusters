@@ -467,3 +467,5 @@ select { font: inherit; padding: 0.45rem 0.6rem; border-radius: 10px; border: 2p
 .legend-given { background: var(--given); border-radius: 6px; padding: 0 0.35rem; color: var(--brand); font-weight: 600; }
 /* long words / no-space ciphers (Porta hard) wrap instead of overflowing */
 .word, .pp-word { flex-wrap: wrap; }
+.learn-top { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 1rem; }
+@media (max-width: 480px) { .learn-top .btn { width: 100%; } }
