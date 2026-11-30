@@ -15,6 +15,22 @@ A free, fun, self-paced trainer for the Science Olympiad **Codebusters** event (
 - **Rewards:** points, stars, a daily streak, badges and confetti 🎉
 - **Privacy-first:** no login, progress saved only in the browser, and YouTube loads in privacy-enhanced mode only after a click
 
+## 🔓 Unlock all levels (URL flag)
+Levels unlock as kids progress, 3 solves per level. To skip ahead, **add `?unlock=all` to any link**:
+
+```
+https://kapch1980.github.io/codebusters/?unlock=all
+https://kapch1980.github.io/codebusters/#/learn/aristocrat?tab=practice&unlock=all
+```
+
+It's remembered on that device. Use `?unlock=off` to lock the levels again. Useful for coaches, parents, experienced kids and testing.
+(Also available as a checkbox on the **My progress** page.)
+
+## 👀 Visit counter
+The footer shows the total number of visits, counted once per browser session and only on the live site.
+GitHub Pages has no server, so it uses the free [Abacus](https://abacus.jasoncameron.dev) counter API (no cookies, no personal data).
+Configure or disable it with `VISIT_COUNTER` in `src/config.ts`.
+
 ## Develop
 ```bash
 npm install

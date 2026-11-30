@@ -1,8 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Problem } from '../ciphers/types';
-import { awardBadges, type Badge } from './badges';
+import { awardBadges } from './badges';
+import { unlockFlag } from './urlFlags';
 import { celebrate } from './celebrate';
 import { activeStore, bumpStreak, levelKey, type Progress } from './progress';
+
+/** Something to pop up in the corner: a new badge or a notice. */
+export interface Toast { emoji: string; name: string; label?: string }
 
 interface Ctx {
   progress: Progress;
@@ -10,7 +14,7 @@ interface Ctx {
   recordBonus: (bonus: number, seconds: number) => void;
   recordMock: (score: number, max: number, bonus: number) => void;
   update: (fn: (p: Progress) => Progress) => void;
-  toast: Badge[];
+  toast: Toast[];
   dismissToast: () => void;
 }
 
@@ -18,15 +22,31 @@ const ProgressCtx = createContext<Ctx | null>(null);
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<Progress>(() => activeStore.load());
-  const [toast, setToast] = useState<Badge[]>([]);
+  const [toast, setToast] = useState<Toast[]>([]);
 
   useEffect(() => { activeStore.save(progress); }, [progress]);
+
+  // URL feature flag: ?unlock=all / ?unlock=off (checked on load and whenever the URL changes).
+  useEffect(() => {
+    const apply = () => {
+      const flag = unlockFlag();
+      if (flag === undefined) return;
+      setProgress((p) => {
+        if (p.unlockAll === flag) return p;
+        setToast((t) => [...t, flag ? { emoji: '🔓', name: 'All levels unlocked', label: 'Unlock mode' } : { emoji: '🔒', name: 'Levels locked again', label: 'Unlock mode' }]);
+        return { ...p, unlockAll: flag };
+      });
+    };
+    apply();
+    window.addEventListener('hashchange', apply);
+    return () => window.removeEventListener('hashchange', apply);
+  }, []);
 
   const update = useCallback((fn: (p: Progress) => Progress) => {
     setProgress((prev) => {
       const { progress: next, fresh } = awardBadges(fn(prev));
       if (fresh.length) {
-        setToast((t) => [...t, ...fresh]);
+        setToast((t) => [...t, ...fresh.map((b) => ({ emoji: b.emoji, name: b.name, label: 'New badge!' }))]);
         setTimeout(() => celebrate('big'), 300);
       }
       return next;

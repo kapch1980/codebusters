@@ -420,3 +420,4 @@ select { font: inherit; padding: 0.45rem 0.6rem; border-radius: 10px; border: 2p
 .quiz-progress span.cur { border-color: var(--accent); }
 .pp-choices { list-style: upper-alpha; margin: 0.4rem 0; }
 .pp-blank { margin: 0.6rem 0; }
+.visits { display: inline-block; margin-top: 0.4rem; font-size: 0.85rem; background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 0.15rem 0.8rem; }

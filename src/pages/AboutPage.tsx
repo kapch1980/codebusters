@@ -17,10 +17,16 @@ export function AboutPage() {
           <li>Try the <Link to="/drill">Timed Aristocrat</Link> for speed, then a <Link to="/mock">Mock Test</Link>.</li>
           <li>Print <Link to="/print">worksheets</Link> for offline practice or partner work (Codebusters is a 2-person event!).</li>
         </ol>
+        <h2>Unlock every level</h2>
+        <p>
+          Levels normally unlock as kids progress. Coaches, parents and experienced kids can skip ahead by adding{' '}
+          <code>?unlock=all</code> to any link, for example <code>{window.location.origin + window.location.pathname}?unlock=all</code>.
+          It’s remembered on that device. Use <code>?unlock=off</code> to lock the levels again. You can also toggle it on the <Link to="/progress">My progress</Link> page.
+        </p>
         <h2>Privacy</h2>
         <p>
           No accounts, no sign-up, and no personal information collected. Progress is stored only in this browser (localStorage).
-          Videos use YouTube’s privacy-enhanced mode and only load when your child presses play.
+          Videos use YouTube’s privacy-enhanced mode and only load when your child presses play. The visit counter in the footer is just a number. It uses no cookies and collects nothing about who visited.
         </p>
         <h2>Coaches: add your own puzzles</h2>
         <p>

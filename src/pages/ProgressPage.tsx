@@ -76,7 +76,7 @@ export function ProgressPage() {
         </label>
         <label className="check">
           <input type="checkbox" checked={progress.unlockAll} onChange={(e) => update((p) => ({ ...p, unlockAll: e.target.checked }))} />
-          Unlock all levels (for coaches or experienced kids)
+          Unlock all levels (for coaches or experienced kids). Tip: add <code>?unlock=all</code> to any link to do this automatically.
         </label>
         <div>
           {confirmReset ? (

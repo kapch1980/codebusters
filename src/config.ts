@@ -35,3 +35,22 @@ export const ADS = {
 
 /** How many solves on a level before the next level unlocks. */
 export const SOLVES_TO_UNLOCK = 3;
+
+/**
+ * Visit counter (shown in the footer). GitHub Pages has no server, so this uses the free
+ * Abacus counter API (https://abacus.jasoncameron.dev): no cookies, no personal data, just a number.
+ * Each browser tab session counts once. Only the live site counts; local dev just reads the number.
+ */
+export const VISIT_COUNTER = {
+  enabled: true,
+  namespace: 'codebusters-academy-kapch1980',
+  key: 'visits',
+};
+
+/**
+ * URL feature flag: add ?unlock=all to any page link to unlock every level on that device
+ * (great for coaches, parents and experienced kids). ?unlock=off locks them again.
+ *   https://kapch1980.github.io/codebusters/?unlock=all
+ *   https://kapch1980.github.io/codebusters/#/learn/porta?unlock=all
+ */
+export const UNLOCK_PARAM = 'unlock';
