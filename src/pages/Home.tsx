@@ -12,33 +12,19 @@ export function Home() {
 
   return (
     <div className="page">
-      <section className="hero">
+      <div className="home-head">
         <div>
-          <h1>
-            {progress.name ? <>Welcome back, Agent {progress.name}!</> : <>Become a <span className="grad">Codebuster</span>!</>}
-          </h1>
+          <h1>🗺️ Your mission path</h1>
           <p className="lead">
-            Learn to crack secret codes, one cipher at a time. Watch a short video, try easy puzzles, then level up to hard ones.
-            Earn stars, badges and streaks along the way!
+            {progress.name ? <>Welcome back, Agent {progress.name}! </> : null}
+            Go in order, from easiest to hardest. Each cipher has Easy, Medium and Hard levels.
           </p>
-          <div className="hero-cta">
-            <Link className="btn primary big" to={`/learn/${next.id}`}>
-              {solvedIn(CIPHERS[0].id) ? 'Keep going' : 'Start your first mission'} → {next.emoji} {next.name}
-            </Link>
-            <Link className="btn big" to="/drill">⏱️ Timed challenge</Link>
-          </div>
         </div>
-        <div className="hero-art" aria-hidden>
-          <div className="secret mono">
-            <span>KRYYH</span>
-            <span className="arrow">↓</span>
-            <span className="solved">HELLO</span>
-          </div>
-        </div>
-      </section>
+        <Link className="btn primary big" to={`/learn/${next.id}`}>
+          {solvedIn(CIPHERS[0].id) ? 'Keep going' : 'Start here'} → {next.emoji} {next.name}
+        </Link>
+      </div>
 
-      <h2>🗺️ Your mission path</h2>
-      <p className="muted">Go in order, from easiest to hardest. Each cipher has Easy, Medium and Hard levels.</p>
       <div className="path">
         {CIPHERS.map((c, i) => {
           const done = LEVELS.map((l) => progress.solved[levelKey(c.id, l)] ?? 0);
@@ -54,7 +40,11 @@ export function Home() {
                   <span key={l} className={`dot ${done[j] ? 'on' : ''}`} title={`${l}: ${done[j]} solved`}>{l[0].toUpperCase()}</span>
                 ))}
               </div>
-              <div className="small muted">{'●'.repeat(c.difficulty)}{'○'.repeat(5 - c.difficulty)} · {c.points}{stars ? ` · ⭐ ${stars}` : ''}</div>
+              <div className="path-meta small muted">
+                <span title={`Difficulty ${c.difficulty} of 5`}>{'●'.repeat(c.difficulty)}{'○'.repeat(5 - c.difficulty)}</span>
+                <span>{c.points}</span>
+                {stars > 0 && <span className="path-stars">⭐ {stars}</span>}
+              </div>
               {c.id === next.id && <span className="you-are-here">You are here!</span>}
             </Link>
           );

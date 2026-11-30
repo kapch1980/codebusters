@@ -451,3 +451,13 @@ select { font: inherit; padding: 0.45rem 0.6rem; border-radius: 10px; border: 2p
 .rate { display: flex; align-items: center; gap: 0.4rem; min-width: 140px; }
 .rate-bar { display: inline-block; height: 10px; max-width: 100px; border-radius: 0 4px 4px 0; background: var(--bad); }
 .pill.lvl-quiz { background: #e5dbff; color: #5b3df5; }
+
+/* ── home: mission path first ── */
+.home-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin: 0.5rem 0 1.4rem; }
+.home-head h1 { margin-bottom: 0.2rem; }
+.home-head .lead { margin: 0; }
+.path { grid-template-columns: repeat(3, 1fr); gap: 1.4rem 1.2rem; padding-top: 0.6rem; }
+.path-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; align-items: center; }
+.path-stars { font-weight: 600; color: var(--ink); }
+@media (max-width: 900px) { .path { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .path { grid-template-columns: 1fr; } .home-head .btn { width: 100%; } }
